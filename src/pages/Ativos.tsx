@@ -59,6 +59,8 @@ function FormPosicao({ pessoaId, pessoaNome, ativoInicial, onFim }: PropsForm) {
   const [moeda, setMoeda] = useState<Moeda>('BRL')
   const [simbolo, setSimbolo] = useState('')
   const [simboloMexido, setSimboloMexido] = useState(false)
+  const [classeNova, setClasseNova] = useState<ClasseAtivo | null>(null)
+  const [moedaNova, setMoedaNova] = useState<Moeda | null>(null)
   const [qtd, setQtd] = useState(posicao ? numero(posicao.quantidade) : '')
   const [pm, setPm] = useState(posicao ? numero(posicao.preco_medio) : '')
   const [preco, setPreco] = useState('')
@@ -81,6 +83,8 @@ function FormPosicao({ pessoaId, pessoaNome, ativoInicial, onFim }: PropsForm) {
   function escolher(id: string) {
     setAtivoId(id)
     setSimboloMexido(false)
+    setClasseNova(null)
+    setMoedaNova(null)
     setMsg(null)
     const p = posicoes.find((x) => x.pessoa_id === pessoaId && x.ativo_id === id)
     setQtd(p ? numero(p.quantidade) : '')
@@ -119,7 +123,16 @@ function FormPosicao({ pessoaId, pessoaNome, ativoInicial, onFim }: PropsForm) {
           )
         }
         id = data.id as string
-      } else if (existente && simboloMexido && simbolo.trim() && simbolo.trim() !== existente.simbolo_cotacao) {
+      } else if (existente) {
+        const mudancas: { classe?: ClasseAtivo; moeda?: Moeda } = {}
+        if (classeNova && classeNova !== existente.classe) mudancas.classe = classeNova
+        if (moedaNova && moedaNova !== existente.moeda) mudancas.moeda = moedaNova
+        if (Object.keys(mudancas).length > 0) {
+          const { error } = await supabase.from('ativos').update(mudancas).eq('id', existente.id)
+          if (error) throw new Error(error.message)
+        }
+      }
+      if (!novo && existente && simboloMexido && simbolo.trim() && simbolo.trim() !== existente.simbolo_cotacao) {
         const { error } = await supabase
           .from('ativos')
           .update({ simbolo_cotacao: simbolo.trim() })
@@ -220,6 +233,28 @@ function FormPosicao({ pessoaId, pessoaNome, ativoInicial, onFim }: PropsForm) {
           <label className="controle">
             <span className="controle-rotulo">Nome (opcional)</span>
             <input type="text" value={nome} onChange={(e) => setNome(e.target.value)} />
+          </label>
+        </div>
+      )}
+
+      {existente && !novo && (
+        <div className="controles">
+          <label className="controle">
+            <span className="controle-rotulo">Tipo</span>
+            <select value={classeNova ?? existente.classe} onChange={(e) => setClasseNova(e.target.value as ClasseAtivo)}>
+              {CLASSES.filter((c) => ehManual(c) === ehManual(existente.classe)).map((c) => (
+                <option key={c} value={c}>
+                  {ROTULO_CLASSE_UM[c]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="controle">
+            <span className="controle-rotulo">Moeda do preço</span>
+            <select value={moedaNova ?? existente.moeda} onChange={(e) => setMoedaNova(e.target.value as Moeda)}>
+              <option value="BRL">Real (R$)</option>
+              <option value="USD">Dólar (US$)</option>
+            </select>
           </label>
         </div>
       )}
