@@ -1,0 +1,19 @@
+# Atualização pelo ar (EAS Update): a cada push na branch main que mexa no app ou na lógica
+# compartilhada, o código novo é publicado e chega aos celulares na próxima abertura do app.
+# Só vale para mudanças de JavaScript/telas. Mudança nativa (nova biblioteca nativa, permissão,
+# ícone) exige um build novo e aumentar "version" no app.json.
+name: Publicar atualização
+on:
+  push:
+    branches: ['main']
+    paths:
+      - 'mobile/**'
+      - 'src/lib/**'
+      - 'src/contexts/**'
+
+jobs:
+  atualizar:
+    name: Publicar no canal production
+    type: update
+    params:
+      branch: production

@@ -1,0 +1,13 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["react"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["app", "src", "../src/lib", "../src/contexts", "*.d.ts", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["../src/**/*.test.ts"]
+}

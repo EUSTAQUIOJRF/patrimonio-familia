@@ -1,0 +1,78 @@
+import { Tabs } from 'expo-router'
+import { Pressable, Text, View } from 'react-native'
+import Svg, { Circle, Path, Rect } from 'react-native-svg'
+import { AtivosProvider } from '../../../src/contexts/AtivosContext'
+import { CambioProvider } from '../../../src/contexts/CambioContext'
+import { DadosProvider } from '../../../src/contexts/DadosContext'
+import { usePreferencias } from '../../src/contexts/PreferenciasContext'
+import { useCores } from '../../src/tema/cores'
+
+const IconePatrimonio = ({ color }: { color: import("react-native").ColorValue }) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill={color as string}>
+    <Rect x="3" y="14" width="5" height="7" rx="1.2" />
+    <Rect x="9.5" y="9" width="5" height="12" rx="1.2" />
+    <Rect x="16" y="3" width="5" height="18" rx="1.2" />
+  </Svg>
+)
+
+const IconeAjustes = ({ color }: { color: import("react-native").ColorValue }) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color as string} strokeWidth={2} strokeLinecap="round">
+    <Path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+    <Circle cx="16" cy="7" r="2.2" />
+    <Circle cx="8" cy="17" r="2.2" />
+  </Svg>
+)
+
+function AcoesDoTopo() {
+  const { privado, alternarPrivado, moedaPrincipal, alternarMoeda } = usePreferencias()
+  const c = useCores()
+  const chip = (ativo: boolean) => ({
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: ativo ? c.marca : c.borda,
+    backgroundColor: ativo ? c.marca : 'transparent',
+  })
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, marginRight: 12 }}>
+      <Pressable onPress={alternarMoeda} accessibilityRole="button" accessibilityLabel="Inverter moeda principal entre real e dólar" style={chip(false)}>
+        <Text style={{ color: c.texto, fontSize: 13, fontWeight: '600' }}>{moedaPrincipal === 'BRL' ? 'R$ → US$' : 'US$ → R$'}</Text>
+      </Pressable>
+      <Pressable onPress={alternarPrivado} accessibilityRole="button" accessibilityState={{ selected: privado }} accessibilityLabel="Esconder ou mostrar valores" style={chip(privado)}>
+        <Text style={{ color: privado ? c.marcaSobre : c.texto, fontSize: 13, fontWeight: '600' }}>{privado ? 'Oculto' : 'Visível'}</Text>
+      </Pressable>
+    </View>
+  )
+}
+
+export default function LayoutAbas() {
+  const c = useCores()
+  return (
+    <DadosProvider>
+      <CambioProvider>
+        <AtivosProvider>
+          <Tabs
+            screenOptions={{
+              headerStyle: { backgroundColor: c.superficie },
+              headerTitleStyle: { color: c.texto, fontWeight: '700' },
+              headerRight: () => <AcoesDoTopo />,
+              tabBarActiveTintColor: c.marca,
+              tabBarInactiveTintColor: c.textoSuave,
+              tabBarStyle: { backgroundColor: c.superficie, borderTopColor: c.borda },
+            }}
+          >
+            <Tabs.Screen
+              name="index"
+              options={{ title: 'Patrimônio', tabBarIcon: ({ color }) => <IconePatrimonio color={color} /> }}
+            />
+            <Tabs.Screen
+              name="ajustes"
+              options={{ title: 'Ajustes', tabBarIcon: ({ color }) => <IconeAjustes color={color} /> }}
+            />
+          </Tabs>
+        </AtivosProvider>
+      </CambioProvider>
+    </DadosProvider>
+  )
+}
