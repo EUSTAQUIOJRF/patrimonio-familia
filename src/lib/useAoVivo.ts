@@ -33,16 +33,19 @@ export function useCotacoesAoVivo(simbolos: string[]) {
     if (!chave) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void atualizar()
+    // No app do celular não existe `document`: lá a atualização é só pelo intervalo.
+    const temDocumento = typeof document !== 'undefined'
+    const visivel = () => !temDocumento || document.visibilityState === 'visible'
     const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void atualizar()
+      if (visivel()) void atualizar()
     }, INTERVALO)
     const aoVoltar = () => {
-      if (document.visibilityState === 'visible') void atualizar()
+      if (visivel()) void atualizar()
     }
-    document.addEventListener('visibilitychange', aoVoltar)
+    if (temDocumento) document.addEventListener('visibilitychange', aoVoltar)
     return () => {
       clearInterval(timer)
-      document.removeEventListener('visibilitychange', aoVoltar)
+      if (temDocumento) document.removeEventListener('visibilitychange', aoVoltar)
     }
   }, [chave, atualizar])
 
