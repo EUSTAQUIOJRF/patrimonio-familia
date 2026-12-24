@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from '../../src/contexts/AuthContext'
 import { supabase, supabaseConfigurado } from '../src/plataforma/supabase'
 import { Cartao, Texto } from '../src/components/ui'
 import { PreferenciasProvider } from '../src/contexts/PreferenciasContext'
-import { useCores } from '../src/tema/cores'
+import { useCores, useEscuro } from '../src/tema/cores'
 
 /** O link do e-mail "esqueci a senha" traz os tokens no endereço; aqui eles viram uma sessão de recuperação. */
 function useLinkRecuperacao() {
@@ -58,29 +58,32 @@ function Porteiro() {
   )
 }
 
-export default function RaizDoApp() {
+function Conteudo() {
   const c = useCores()
+  const escuro = useEscuro()
   if (!supabaseConfigurado) {
     return (
-      <SafeAreaProvider>
-        <View style={{ flex: 1, justifyContent: 'center', padding: 16, backgroundColor: c.fundo }}>
-          <Cartao>
-            <Texto titulo>Configuração pendente</Texto>
-            <Texto suave>
-              Faltam EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY. Veja mobile/LEIA-ME.md.
-            </Texto>
-          </Cartao>
-        </View>
-      </SafeAreaProvider>
+      <View style={{ flex: 1, justifyContent: 'center', padding: 16, backgroundColor: c.fundo }}>
+        <Cartao>
+          <Texto titulo>Configuração pendente</Texto>
+          <Texto suave>Faltam EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY. Veja mobile/LEIA-ME.md.</Texto>
+        </Cartao>
+      </View>
     )
   }
   return (
+    <AuthProvider>
+      <StatusBar style={escuro ? 'light' : 'dark'} />
+      <Porteiro />
+    </AuthProvider>
+  )
+}
+
+export default function RaizDoApp() {
+  return (
     <SafeAreaProvider>
       <PreferenciasProvider>
-        <AuthProvider>
-          <StatusBar style="auto" />
-          <Porteiro />
-        </AuthProvider>
+        <Conteudo />
       </PreferenciasProvider>
     </SafeAreaProvider>
   )

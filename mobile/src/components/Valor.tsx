@@ -13,7 +13,7 @@ export function Valor({ valor, moeda, style }: { valor: number; moeda: Moeda; st
 }
 
 /** Valor grande na moeda principal e valor pequeno na outra (o botão BRL/USD inverte). */
-export function ValorDuplo({ brl, usd, tamanho = 'normal' }: { brl: number; usd: number; tamanho?: 'hero' | 'normal' | 'pequeno' }) {
+export function ValorDuplo({ brl, usd, tamanho = 'normal', sobreHero }: { brl: number; usd: number; tamanho?: 'hero' | 'normal' | 'pequeno'; sobreHero?: boolean }) {
   const { moedaPrincipal } = usePreferencias()
   const c = useCores()
   const secundaria: Moeda = moedaPrincipal === 'BRL' ? 'USD' : 'BRL'
@@ -21,8 +21,8 @@ export function ValorDuplo({ brl, usd, tamanho = 'normal' }: { brl: number; usd:
   const grande = tamanho === 'hero' ? 34 : tamanho === 'normal' ? 22 : 18
   return (
     <View>
-      <Valor valor={valores[moedaPrincipal]} moeda={moedaPrincipal} style={{ fontSize: grande, fontWeight: '700' }} />
-      <Valor valor={valores[secundaria]} moeda={secundaria} style={{ fontSize: 14, color: c.textoSuave }} />
+      <Valor valor={valores[moedaPrincipal]} moeda={moedaPrincipal} style={{ fontSize: grande, fontWeight: '800', ...(sobreHero ? { color: '#ffffff' } : {}) }} />
+      <Valor valor={valores[secundaria]} moeda={secundaria} style={{ fontSize: 14, color: sobreHero ? 'rgba(255,255,255,0.88)' : c.textoSuave }} />
     </View>
   )
 }
