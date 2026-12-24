@@ -85,7 +85,7 @@ export function AtivosProvider({ children }: { children: ReactNode }) {
         supabase.from('favoritos').select('ativo_id, ordem').order('ordem'),
         supabase
           .from('metas')
-          .select('id, tipo, nome, pessoa_id, ativo_id, alvo_valor, alvo_quantidade, moeda_alvo, prazo')
+          .select('*')
           .order('criado_em'),
       ])
       if (a.error) throw new Error(a.error.message)
@@ -148,6 +148,7 @@ export function AtivosProvider({ children }: { children: ReactNode }) {
             nome: (r.nome as string | null) ?? null,
             pessoa_id: (r.pessoa_id as string | null) ?? null,
             ativo_id: (r.ativo_id as string | null) ?? null,
+            classe: ((r.classe as string | null) ?? null) as Meta['classe'],
             alvo_valor: r.alvo_valor === null ? null : Number(r.alvo_valor),
             alvo_quantidade: r.alvo_quantidade === null ? null : Number(r.alvo_quantidade),
             moeda_alvo: r.moeda_alvo as Moeda,

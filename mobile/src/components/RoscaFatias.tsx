@@ -15,17 +15,17 @@ export default function RoscaFatias({ fatias, titulo, subtitulo }: { fatias: Fat
   const r = (TAM - ESP) / 2
   const circ = 2 * Math.PI * r
   const soma = fatias.reduce((a, f) => a + f.pct, 0) || 1
-  let acumulado = 0
+  const inicios = fatias.map((_, i) => fatias.slice(0, i).reduce((a, f) => a + (f.pct / soma) * circ, 0))
   return (
     <View style={{ alignItems: 'center', gap: 14 }}>
       <View style={{ width: TAM, height: TAM, alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={TAM} height={TAM} accessibilityLabel={`Participação: ${fatias.map((f) => `${f.nome} ${formatarPercentual(f.pct)}`).join(', ')}`}>
           <Circle cx={TAM / 2} cy={TAM / 2} r={r} stroke={c.superficie2} strokeWidth={ESP} fill="none" />
-          {fatias.map((f) => {
+          {fatias.map((f, i) => {
             const parte = (f.pct / soma) * circ
             const folga = fatias.length > 1 ? 3 : 0
             const tracado = Math.max(parte - folga, 0.5)
-            const el = (
+            return (
               <Circle
                 key={f.id}
                 cx={TAM / 2}
@@ -35,13 +35,11 @@ export default function RoscaFatias({ fatias, titulo, subtitulo }: { fatias: Fat
                 strokeWidth={ESP}
                 fill="none"
                 strokeDasharray={`${tracado} ${circ - tracado}`}
-                strokeDashoffset={-acumulado}
+                strokeDashoffset={-inicios[i]}
                 strokeLinecap="butt"
                 transform={`rotate(-90 ${TAM / 2} ${TAM / 2})`}
               />
             )
-            acumulado += parte
-            return el
           })}
         </Svg>
         <View style={{ position: 'absolute', alignItems: 'center', maxWidth: TAM - ESP * 2 - 8 }}>

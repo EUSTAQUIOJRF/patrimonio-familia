@@ -1,7 +1,17 @@
+import { carteira } from './ativos.ts'
+import { serieMensal } from './calculos.ts'
 import type { Moeda } from './formato.ts'
 import { mesesEntre, somarMeses } from './proventos.ts'
+import type { Ativo, ClasseAtivo, Cotacao, Pessoa, Posicao, Saldo } from './tipos.ts'
 
-export type TipoMeta = 'patrimonio' | 'ativo'
+/**
+ * Cada meta mede só o que ela diz, independente das outras e do patrimônio total:
+ * - patrimonio: tudo o que está nos saldos lançados;
+ * - moeda: só os saldos lançados naquela moeda (ex.: só o que está em dólar);
+ * - classe: só os ativos de um tipo da carteira (ex.: só FIIs);
+ * - ativo: só um ativo da carteira (em valor ou em quantidade).
+ */
+export type TipoMeta = 'patrimonio' | 'ativo' | 'classe' | 'moeda'
 
 export interface Meta {
   id: string
@@ -10,6 +20,8 @@ export interface Meta {
   /** null = a Família toda. */
   pessoa_id: string | null
   ativo_id: string | null
+  /** Só nas metas de tipo 'classe'. */
+  classe: ClasseAtivo | null
   alvo_valor: number | null
   alvo_quantidade: number | null
   moeda_alvo: Moeda
@@ -82,4 +94,62 @@ export function avaliar(
   else situacao = previsaoMeses !== null && previsaoMeses <= mesesRestantes ? 'no_ritmo' : 'atrasada'
 
   return { atual, alvo, pct, falta, situacao, mesesRestantes, aporteMensal, previsaoMeses, previsaoMes }
+}
+
+export interface DadosDeMetas {
+  pessoas: readonly Pessoa[]
+  saldos: readonly Saldo[]
+  ativos: readonly Ativo[]
+  posicoes: readonly Posicao[]
+  cotacoes: ReadonlyMap<string, Cotacao>
+  /** Cotação do dólar de hoje; null se indisponível. */
+  taxa: number | null
+  /** AAAA-MM-01 do mês atual. */
+  hojeMes: string
+}
+
+export interface AndamentoMeta {
+  av: Avaliacao
+  formato: 'dinheiro' | 'quantidade'
+  /** Ritmo mensal (só metas medidas pelos saldos mensais). */
+  ritmo: number | null
+  semDados: boolean
+}
+
+/** Calcula o andamento de uma meta, usando só os dados que ela mede. */
+export function andamentoMeta(m: Meta, d: DadosDeMetas): AndamentoMeta {
+  const membros = d.pessoas.filter((p) => p.entra_na_familia).map((p) => p.id)
+  const ids = new Set(m.pessoa_id === null ? membros : [m.pessoa_id])
+  const cambio = d.taxa ?? 1
+
+  if (m.tipo === 'patrimonio' || m.tipo === 'moeda') {
+    // Meta de moeda: só entram os saldos lançados nessa moeda. Em cada saldo, o valor
+    // original da moeda dele é exato, então o resultado não depende do câmbio.
+    const base = m.tipo === 'moeda' ? d.saldos.filter((s) => s.moeda === m.moeda_alvo) : d.saldos
+    const pontos = serieMensal(base, ids, d.taxa === null ? 'epoca' : 'hoje', cambio)
+    const serie = pontos.map((p) => (m.moeda_alvo === 'BRL' ? p.brl : p.usd))
+    const ritmo = ritmoMensal(serie)
+    const atual = serie.length ? serie[serie.length - 1] : 0
+    return {
+      av: avaliar(atual, m.alvo_valor ?? 0, ritmo, m.prazo, d.hojeMes),
+      formato: 'dinheiro',
+      ritmo,
+      semDados: serie.length === 0,
+    }
+  }
+
+  const linhas = carteira(d.posicoes, d.ativos, d.cotacoes, ids, cambio).linhas
+  if (m.tipo === 'classe') {
+    const doTipo = linhas.filter((l) => l.classe === m.classe)
+    const atual = doTipo.reduce((a, l) => a + (m.moeda_alvo === 'BRL' ? l.brl : l.usd), 0)
+    return { av: avaliar(atual, m.alvo_valor ?? 0, null, m.prazo, d.hojeMes), formato: 'dinheiro', ritmo: null, semDados: false }
+  }
+
+  const linha = linhas.find((l) => l.ativoId === m.ativo_id)
+  if (m.alvo_quantidade !== null) {
+    const atual = linha ? linha.quantidade : 0
+    return { av: avaliar(atual, m.alvo_quantidade, null, m.prazo, d.hojeMes), formato: 'quantidade', ritmo: null, semDados: false }
+  }
+  const atual = linha ? (m.moeda_alvo === 'BRL' ? linha.brl : linha.usd) : 0
+  return { av: avaliar(atual, m.alvo_valor ?? 0, null, m.prazo, d.hojeMes), formato: 'dinheiro', ritmo: null, semDados: false }
 }

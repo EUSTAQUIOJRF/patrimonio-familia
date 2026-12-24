@@ -2,11 +2,11 @@ import Constants from 'expo-constants'
 import * as Updates from 'expo-updates'
 import { useState } from 'react'
 import { Switch, View } from 'react-native'
-import { useAuth } from '../../../src/contexts/AuthContext'
-import CambioInfo from '../../src/components/CambioInfo'
-import { Aviso, Botao, Cartao, Seletor, Tela, Texto } from '../../src/components/ui'
-import { usePreferencias } from '../../src/contexts/PreferenciasContext'
-import { useCores } from '../../src/tema/cores'
+import { useAuth } from '../../../../src/contexts/AuthContext'
+import CambioInfo from '../../../src/components/CambioInfo'
+import { Aviso, Botao, Cartao, Seletor, Tela, Texto } from '../../../src/components/ui'
+import { usePreferencias } from '../../../src/contexts/PreferenciasContext'
+import { useCores } from '../../../src/tema/cores'
 
 export default function Ajustes() {
   const { email, sair, possuiMfa } = useAuth()

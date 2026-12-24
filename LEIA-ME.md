@@ -327,3 +327,10 @@ Em Ativos, escolha o ativo na lista: agora aparecem os campos **Tipo** e **Moeda
 O app de iPhone/Android fica na pasta `mobile/` e usa o mesmo Supabase e as mesmas funções da Netlify.
 Passo a passo (contas, ligação com o GitHub, atualizações pelo ar, lojas): veja `mobile/LEIA-ME.md`.
 A Netlify ignora mudanças que só mexem em `mobile/`, para não gastar créditos de build.
+
+## Metas independentes (fase 10)
+
+Cada meta mede só o que ela diz, sem depender do patrimônio total: **patrimônio total**, **só uma moeda**
+(ex.: US$ 5.000 só em dólar), **um tipo de ativo** (ex.: só FIIs) ou **um ativo** (em valor ou cotas).
+Para liberar os dois tipos novos, rode uma vez `supabase/07_metas_independentes.sql` no SQL Editor do Supabase.
+No app e no site as telas Metas e Favoritos usam a mesma lógica (`src/lib/metas.ts`, com testes).
