@@ -15,6 +15,13 @@ const IconePatrimonio = ({ color }: { color: import("react-native").ColorValue }
   </Svg>
 )
 
+const IconeAtivos = ({ color }: { color: import("react-native").ColorValue }) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color as string} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M3 17l5-6 4 3 8-9" />
+    <Path d="M15 5h5v5" />
+  </Svg>
+)
+
 const IconeAjustes = ({ color }: { color: import("react-native").ColorValue }) => (
   <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color as string} strokeWidth={2} strokeLinecap="round">
     <Path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
@@ -65,6 +72,10 @@ export default function LayoutAbas() {
             <Tabs.Screen
               name="index"
               options={{ title: 'Patrimônio', tabBarIcon: ({ color }) => <IconePatrimonio color={color} /> }}
+            />
+            <Tabs.Screen
+              name="ativos"
+              options={{ title: 'Ativos', tabBarIcon: ({ color }) => <IconeAtivos color={color} /> }}
             />
             <Tabs.Screen
               name="ajustes"
