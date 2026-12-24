@@ -4,10 +4,11 @@ import { useAtivos } from '../contexts/AtivosContext'
 import { useCambio } from '../contexts/CambioContext'
 import { useDados } from '../contexts/DadosContext'
 import { usePreferencias } from '../contexts/PreferenciasContext'
-import { carteira } from '../lib/ativos'
-import { lerValor, serieMensal } from '../lib/calculos'
+import { CLASSES, ROTULO_CLASSE, ROTULO_CLASSE_UM } from '../lib/ativos'
+import { lerValor } from '../lib/calculos'
+import type { ClasseAtivo } from '../lib/tipos'
 import { mesAtual, rotuloMes, type Moeda } from '../lib/formato'
-import { avaliar, ritmoMensal, type Avaliacao, type Meta, type Situacao, type TipoMeta } from '../lib/metas'
+import { andamentoMeta, type Meta, type Situacao, type TipoMeta } from '../lib/metas'
 import { supabase } from '../lib/supabase'
 
 const FAMILIA = 'familia'
@@ -31,40 +32,17 @@ export default function Metas() {
   const membros = useMemo(() => pessoas.filter((p) => p.entra_na_familia), [pessoas])
   const nomePessoa = useMemo(() => new Map(pessoas.map((p) => [p.id, p.nome])), [pessoas])
   const mapaAtivo = useMemo(() => new Map(ativos.map((a) => [a.id, a])), [ativos])
-  const cambio = taxa ?? 1
   const hojeMes = mesAtual()
 
-  const idsDe = (pessoaId: string | null) =>
-    new Set(pessoaId === null ? membros.map((m) => m.id) : [pessoaId])
-
-  /** Calcula andamento de uma meta. Devolve também como mostrar os números (dinheiro ou quantidade). */
-  function andamento(m: Meta): { av: Avaliacao; formato: 'dinheiro' | 'quantidade'; ritmo: number | null; semDados: boolean } {
-    const ids = idsDe(m.pessoa_id)
-    if (m.tipo === 'patrimonio') {
-      const pontos = serieMensal(saldos, ids, taxa === null ? 'epoca' : 'hoje', cambio)
-      const serie = pontos.map((p) => (m.moeda_alvo === 'BRL' ? p.brl : p.usd))
-      const ritmo = ritmoMensal(serie)
-      const atual = serie.length ? serie[serie.length - 1] : 0
-      return {
-        av: avaliar(atual, m.alvo_valor ?? 0, ritmo, m.prazo, hojeMes),
-        formato: 'dinheiro',
-        ritmo,
-        semDados: serie.length === 0,
-      }
-    }
-    const linha = carteira(posicoes, ativos, cotacoes, ids, cambio).linhas.find((l) => l.ativoId === m.ativo_id)
-    if (m.alvo_quantidade !== null) {
-      const atual = linha ? linha.quantidade : 0
-      return { av: avaliar(atual, m.alvo_quantidade, null, m.prazo, hojeMes), formato: 'quantidade', ritmo: null, semDados: false }
-    }
-    const atual = linha ? (m.moeda_alvo === 'BRL' ? linha.brl : linha.usd) : 0
-    return { av: avaliar(atual, m.alvo_valor ?? 0, null, m.prazo, hojeMes), formato: 'dinheiro', ritmo: null, semDados: false }
-  }
+  const dados = { pessoas, saldos, ativos, posicoes, cotacoes, taxa, hojeMes }
+  const andamento = (m: Meta) => andamentoMeta(m, dados)
 
   function titulo(m: Meta): string {
     if (m.nome) return m.nome
     const quem = m.pessoa_id === null ? 'da Família' : `de ${nomePessoa.get(m.pessoa_id) ?? ''}`
     if (m.tipo === 'patrimonio') return `Patrimônio ${quem}`
+    if (m.tipo === 'moeda') return `${m.moeda_alvo === 'USD' ? 'Dólares' : 'Reais'} ${quem}`
+    if (m.tipo === 'classe') return `${m.classe ? ROTULO_CLASSE[m.classe] : 'Tipo'} ${quem}`
     const t = mapaAtivo.get(m.ativo_id ?? '')?.ticker ?? 'ativo'
     return `${t} ${quem}`
   }
@@ -73,6 +51,7 @@ export default function Metas() {
   const [tipo, setTipo] = useState<TipoMeta>('patrimonio')
   const [escopo, setEscopo] = useState(FAMILIA)
   const [ativoId, setAtivoId] = useState('')
+  const [classeForm, setClasseForm] = useState<ClasseAtivo>('fii')
   const [alvoEm, setAlvoEm] = useState<'valor' | 'quantidade'>('valor')
   const [alvoTxt, setAlvoTxt] = useState('')
   const [moeda, setMoeda] = useState<Moeda>('BRL')
@@ -87,6 +66,7 @@ export default function Metas() {
     const alvo = lerValor(alvoTxt)
     if (alvo === null || alvo <= 0) return setMsg('Informe o valor da meta (maior que zero).')
     if (tipo === 'ativo' && !ativoId) return setMsg('Escolha o ativo da meta.')
+    if (tipo === 'classe' && !classeForm) return setMsg('Escolha o tipo de ativo da meta.')
     if (prazoTxt && !/^\d{4}-(0[1-9]|1[0-2])$/.test(prazoTxt)) return setMsg('Prazo inválido.')
     const porQuantidade = tipo === 'ativo' && alvoEm === 'quantidade'
     setSalvando(true)
@@ -95,6 +75,7 @@ export default function Metas() {
       nome: nome.trim() || null,
       pessoa_id: escopo === FAMILIA ? null : escopo,
       ativo_id: tipo === 'ativo' ? ativoId : null,
+      classe: tipo === 'classe' ? classeForm : null,
       alvo_valor: porQuantidade ? null : alvo,
       alvo_quantidade: porQuantidade ? alvo : null,
       moeda_alvo: moeda,
@@ -126,7 +107,7 @@ export default function Metas() {
   }
 
   const porQuantidadeForm = tipo === 'ativo' && alvoEm === 'quantidade'
-  const escoposForm = tipo === 'patrimonio' ? membros : pessoas
+  const escoposForm = tipo === 'ativo' ? pessoas : membros
 
   return (
     <section>
@@ -194,14 +175,14 @@ export default function Metas() {
                 )}
               </p>
             )}
-            {m.tipo === 'patrimonio' && av.situacao !== 'atingida' && (
+            {(m.tipo === 'patrimonio' || m.tipo === 'moeda') && av.situacao !== 'atingida' && (
               <p className="muted pequeno">
                 {semDados
                   ? 'Ainda não há saldos lançados para calcular o ritmo.'
                   : ritmo === null
                     ? 'O ritmo aparece a partir do segundo mês com saldos lançados.'
                     : ritmo <= 0
-                      ? 'Nos últimos meses o patrimônio não cresceu; sem previsão.'
+                      ? 'Nos últimos meses não cresceu; sem previsão.'
                       : av.previsaoMes
                         ? (
                             <>
@@ -228,8 +209,10 @@ export default function Metas() {
                 setEscopo(FAMILIA)
               }}
             >
-              <option value="patrimonio">Patrimônio</option>
-              <option value="ativo">Ativo</option>
+              <option value="patrimonio">Patrimônio total</option>
+              <option value="moeda">Só o que está em uma moeda (ex.: dólares)</option>
+              <option value="classe">Um tipo de ativo (ex.: FIIs)</option>
+              <option value="ativo">Um ativo</option>
             </select>
           </label>
           <label className="controle">
@@ -243,6 +226,18 @@ export default function Metas() {
               ))}
             </select>
           </label>
+          {tipo === 'classe' && (
+            <label className="controle">
+              <span className="controle-rotulo">Tipo de ativo</span>
+              <select value={classeForm} onChange={(e) => setClasseForm(e.target.value as ClasseAtivo)}>
+                {CLASSES.map((c) => (
+                  <option key={c} value={c}>
+                    {ROTULO_CLASSE_UM[c]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {tipo === 'ativo' && (
             <>
               <label className="controle">
@@ -294,8 +289,9 @@ export default function Metas() {
           </label>
         </div>
         <p className="muted pequeno">
-          Metas de patrimônio usam os saldos lançados em Lançar/Patrimônio. Metas de ativo usam a
-          carteira da tela Ativos.
+          Cada meta mede só o que ela diz, sem depender das outras. Patrimônio total e metas de
+          moeda usam os saldos lançados em Lançar (a de dólares conta só os saldos em dólar). Metas de tipo
+          de ativo e de ativo usam a carteira da tela Ativos.
         </p>
         {msg && (
           <p className="erro" role="alert">
