@@ -4,6 +4,7 @@ import { AtivosProvider } from '../../../src/contexts/AtivosContext'
 import { CambioProvider } from '../../../src/contexts/CambioContext'
 import { DadosProvider } from '../../../src/contexts/DadosContext'
 import AcoesDoTopo from '../../src/components/AcoesDoTopo'
+import BarraFlutuante, { type PropsBarra } from '../../src/components/BarraFlutuante'
 import { useCores } from '../../src/tema/cores'
 
 const IconePatrimonio = ({ color }: { color: import("react-native").ColorValue }) => (
@@ -49,35 +50,12 @@ export default function LayoutAbas() {
       <CambioProvider>
         <AtivosProvider>
           <Tabs
+            tabBar={(p) => <BarraFlutuante {...(p as unknown as PropsBarra)} />}
             screenOptions={{
               headerStyle: { backgroundColor: c.fundo, shadowColor: 'transparent', elevation: 0, borderBottomWidth: 0 },
               headerTitleStyle: { color: c.texto, fontWeight: '800', fontSize: 22 },
               headerTitleAlign: 'left',
               headerRight: () => <AcoesDoTopo />,
-              tabBarActiveTintColor: c.destaque,
-              tabBarInactiveTintColor: c.textoSuave,
-              tabBarLabelStyle: { fontSize: 10, fontWeight: '700' },
-              // Barra flutuante, com cantos bem arredondados.
-              tabBarStyle: {
-                position: 'absolute',
-                left: 12,
-                right: 12,
-                bottom: 14,
-                height: 66,
-                paddingTop: 6,
-                paddingBottom: 8,
-                borderRadius: 33,
-                borderTopWidth: 1,
-                borderWidth: 1,
-                borderColor: c.borda,
-                backgroundColor: c.superficie,
-                shadowColor: c.sombra,
-                shadowOpacity: 0.25,
-                shadowRadius: 18,
-                shadowOffset: { width: 0, height: 8 },
-                elevation: 8,
-              },
-              tabBarItemStyle: { borderRadius: 26 },
             }}
           >
             <Tabs.Screen
