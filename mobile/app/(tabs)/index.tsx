@@ -78,7 +78,7 @@ export default function Patrimonio() {
       {!calculo || !mes ? (
         <Cartao>
           <Texto titulo>Ainda não há saldos lançados{escopo === FAMILIA ? '' : ` para ${nomeEscopo}`}</Texto>
-          <Texto suave>Os saldos são lançados na versão web (a tela Lançar chega ao app nas próximas etapas).</Texto>
+          <Texto suave>Use a aba Lançar para informar os saldos de cada banco ou corretora.</Texto>
         </Cartao>
       ) : (
         <>
