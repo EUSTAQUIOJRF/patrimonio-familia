@@ -15,12 +15,12 @@
       "backgroundColor": "#0a2a66"
     },
     "ios": {
-      "bundleIdentifier": "com.itmalia.nuvyo",
+      "bundleIdentifier": "br.com.ofapps.nuvyo",
       "supportsTablet": false,
       "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
-      "package": "com.itmalia.nuvyo",
+      "package": "br.com.ofapps.nuvyo",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-monochrome.png",
