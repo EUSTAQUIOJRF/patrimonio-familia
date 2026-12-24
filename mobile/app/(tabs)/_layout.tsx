@@ -22,6 +22,12 @@ const IconeAtivos = ({ color }: { color: import("react-native").ColorValue }) =>
   </Svg>
 )
 
+const IconeLancar = ({ color }: { color: import("react-native").ColorValue }) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color as string} strokeWidth={2} strokeLinecap="round">
+    <Path d="M12 5v14M5 12h14" />
+  </Svg>
+)
+
 const IconeAjustes = ({ color }: { color: import("react-native").ColorValue }) => (
   <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color as string} strokeWidth={2} strokeLinecap="round">
     <Path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
@@ -72,6 +78,10 @@ export default function LayoutAbas() {
             <Tabs.Screen
               name="index"
               options={{ title: 'Patrimônio', tabBarIcon: ({ color }) => <IconePatrimonio color={color} /> }}
+            />
+            <Tabs.Screen
+              name="lancar"
+              options={{ title: 'Lançar', tabBarIcon: ({ color }) => <IconeLancar color={color} /> }}
             />
             <Tabs.Screen
               name="ativos"
