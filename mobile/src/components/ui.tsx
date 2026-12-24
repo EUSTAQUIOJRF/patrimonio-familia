@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
   Pressable,
@@ -8,13 +8,25 @@ import {
   Text,
   TextInput,
   View,
+  type LayoutChangeEvent,
   type StyleProp,
   type TextInputProps,
   type TextStyle,
   type ViewStyle,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { RAIO, useCores } from '../tema/cores'
+
+/** Largura e altura reais de um bloco (para desenhar o degradê com tamanho em pixels, que o iPhone exige). */
+function useMedida() {
+  const [medida, setMedida] = useState({ w: 0, h: 0 })
+  const aoMedir = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout
+    setMedida((m) => (Math.abs(m.w - width) < 0.5 && Math.abs(m.h - height) < 0.5 ? m : { w: width, h: height }))
+  }
+  return { medida, aoMedir }
+}
 
 /** Fundo da tela: cor do tema com brilhos suaves coloridos no alto. */
 function FundoBrilho() {
@@ -45,12 +57,13 @@ function FundoBrilho() {
 /** Tela rolável com margens e fundo do tema. Puxar para baixo atualiza (se `aoAtualizar` for dado). */
 export function Tela({ children, aoAtualizar, atualizando, semBarra }: { children: ReactNode; aoAtualizar?: () => void; atualizando?: boolean; semBarra?: boolean }) {
   const c = useCores()
+  const insets = useSafeAreaInsets()
   return (
     <View style={{ flex: 1, backgroundColor: c.fundo }}>
       <FundoBrilho />
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: semBarra ? 32 : 116, gap: 14 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: semBarra ? 32 : 100 + Math.max(insets.bottom, 10), gap: 14 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={aoAtualizar ? <RefreshControl refreshing={Boolean(atualizando)} onRefresh={aoAtualizar} tintColor={c.marca} /> : undefined}
       >
@@ -63,9 +76,11 @@ export function Tela({ children, aoAtualizar, atualizando, semBarra }: { childre
 /** Bloco principal colorido (gradiente azul, roxo, rosa e laranja) com texto branco. */
 export function Hero({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useCores()
+  const { medida, aoMedir } = useMedida()
   return (
-    <View style={[{ borderRadius: 26, overflow: 'hidden', padding: 20, gap: 8 }, style]}>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none">
+    <View onLayout={aoMedir} style={[{ borderRadius: 26, overflow: 'hidden', padding: 20, gap: 8 }, style]}>
+      {medida.w > 0 && (
+      <Svg width={medida.w} height={medida.h} style={StyleSheet.absoluteFill} preserveAspectRatio="none">
         <Defs>
           <LinearGradient id="h" x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={c.hero[0]} />
@@ -78,9 +93,10 @@ export function Hero({ children, style }: { children: ReactNode; style?: StylePr
             <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#h)" />
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#hb)" />
+        <Rect x="0" y="0" width={medida.w} height={medida.h} fill="url(#h)" />
+        <Rect x="0" y="0" width={medida.w} height={medida.h} fill="url(#hb)" />
       </Svg>
+      )}
       {children}
     </View>
   )
@@ -153,9 +169,11 @@ export function Botao({
   secundario?: boolean
 }) {
   const c = useCores()
+  const { medida, aoMedir } = useMedida()
   const inativo = desativado || carregando
   return (
     <Pressable
+      onLayout={aoMedir}
       onPress={aoPressionar}
       disabled={inativo}
       accessibilityRole="button"
@@ -174,15 +192,15 @@ export function Botao({
         },
       ]}
     >
-      {!secundario && (
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} preserveAspectRatio="none">
+      {!secundario && medida.w > 0 && (
+        <Svg width={medida.w} height={medida.h} style={StyleSheet.absoluteFill} preserveAspectRatio="none">
           <Defs>
             <LinearGradient id="bt" x1="0" y1="0" x2="1" y2="0">
               <Stop offset="0" stopColor={c.botao[0]} />
               <Stop offset="1" stopColor={c.botao[1]} />
             </LinearGradient>
           </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#bt)" />
+          <Rect x="0" y="0" width={medida.w} height={medida.h} fill="url(#bt)" />
         </Svg>
       )}
       {carregando ? (
@@ -234,7 +252,13 @@ export function Aviso({ children, erro }: { children: ReactNode; erro?: boolean 
 export function Abas<T extends string>({ itens, valor, aoMudar }: { itens: { id: T; nome: string }[]; valor: T; aoMudar: (id: T) => void }) {
   const c = useCores()
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} accessibilityRole="tablist">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ marginHorizontal: -16, flexGrow: 0 }}
+      contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+      accessibilityRole="tablist"
+    >
       {itens.map((i) => {
         const ativa = i.id === valor
         return (
