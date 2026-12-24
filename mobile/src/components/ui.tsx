@@ -174,3 +174,48 @@ export function Abas<T extends string>({ itens, valor, aoMudar }: { itens: { id:
     </ScrollView>
   )
 }
+
+/** Escolha uma opção entre poucas (tipo, moeda…): botões em linha, que quebram para a linha de baixo. */
+export function Seletor<T extends string>({
+  rotulo,
+  itens,
+  valor,
+  aoMudar,
+}: {
+  rotulo: string
+  itens: { id: T; nome: string }[]
+  valor: T
+  aoMudar: (id: T) => void
+}) {
+  const c = useCores()
+  return (
+    <View style={{ gap: 4 }}>
+      <Texto pequeno suave negrito>
+        {rotulo}
+      </Texto>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
+        {itens.map((i) => {
+          const ativa = i.id === valor
+          return (
+            <Pressable
+              key={i.id}
+              onPress={() => aoMudar(i.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: ativa }}
+              style={{
+                paddingVertical: 8,
+                paddingHorizontal: 12,
+                borderRadius: 10,
+                backgroundColor: ativa ? c.marca : c.superficie,
+                borderWidth: 1,
+                borderColor: ativa ? c.marca : c.borda,
+              }}
+            >
+              <Text style={{ color: ativa ? c.marcaSobre : c.texto, fontSize: 14, fontWeight: '600' }}>{i.nome}</Text>
+            </Pressable>
+          )
+        })}
+      </View>
+    </View>
+  )
+}
