@@ -1,7 +1,6 @@
 # Gera os apps de produção (iPhone e Android) e envia para as lojas.
-# Rode à mão quando houver mudança nativa ou versão nova:  npx eas-cli workflow:run compilar-e-enviar-lojas.yml
+# Roteiro manual (sem "on"): rode à mão quando houver mudança nativa ou versão nova:  npx eas-cli@latest workflow:run compilar-e-enviar-lojas.yml
 name: Compilar e enviar para as lojas
-on: workflow_dispatch
 
 jobs:
   compilar_android:
