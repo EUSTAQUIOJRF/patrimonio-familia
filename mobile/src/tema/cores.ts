@@ -1,7 +1,7 @@
 import { useColorScheme } from 'react-native'
 import { usePreferencias } from '../contexts/PreferenciasContext'
 
-// Marca Nuvio: azul-marinho e turquesa como base, com um espectro vivo (azul, roxo, rosa, laranja)
+// Marca Nuvyo: azul-marinho e turquesa como base, com um espectro vivo (azul, roxo, rosa, laranja)
 // para destacar blocos, gráficos e categorias.
 const claro = {
   fundo: '#eef2fb',

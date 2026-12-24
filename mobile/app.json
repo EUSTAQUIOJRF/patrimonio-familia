@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Nuvio",
-    "slug": "nuvio",
+    "name": "Nuvyo",
+    "slug": "nuvyo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "nuvio",
+    "scheme": "nuvyo",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "runtimeVersion": { "policy": "appVersion" },
@@ -15,12 +15,12 @@
       "backgroundColor": "#0a2a66"
     },
     "ios": {
-      "bundleIdentifier": "com.itmalia.nuvio",
+      "bundleIdentifier": "com.itmalia.nuvyo",
       "supportsTablet": false,
       "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
-      "package": "com.itmalia.nuvio",
+      "package": "com.itmalia.nuvyo",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-monochrome.png",

@@ -5,8 +5,8 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
 import { useCores } from '../tema/cores'
 import { Cartao, Texto } from './ui'
 
-/** Símbolo da marca Nuvio (mesmo desenho do ícone do app). */
-export function MarcaNuvio({ tamanho = 48 }: { tamanho?: number }) {
+/** Símbolo da marca Nuvyo (mesmo desenho do ícone do app). */
+export function MarcaNuvyo({ tamanho = 48 }: { tamanho?: number }) {
   const barras: [number, number, number, string, string][] = [
     [238, 560, 150, '#ffffff', '#cfe2ff'],
     [352, 480, 230, '#bfe0ff', '#6fb4ff'],
@@ -50,9 +50,9 @@ export default function TelaAuth({ titulo, subtitulo, children }: { titulo: stri
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.fundo }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 16, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', marginBottom: 16 }}>
-          <MarcaNuvio tamanho={72} />
+          <MarcaNuvyo tamanho={72} />
           <Texto negrito style={{ fontSize: 26, color: c.texto, marginTop: 6, letterSpacing: 1 }}>
-            NUVIO
+            NUVYO
           </Texto>
         </View>
         <Cartao style={{ gap: 12 }}>
