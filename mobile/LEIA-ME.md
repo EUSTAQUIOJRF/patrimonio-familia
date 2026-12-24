@@ -55,9 +55,9 @@ eas build --profile production --platform all   # versão para as lojas
 eas submit --platform all                       # envia para App Store Connect e Google Play
 ```
 
-**Antes do primeiro build de produção**, decida o identificador do app. Está como `com.itmalia.nuvyo`
+**Antes do primeiro build de produção**, decida o identificador do app. Está como `br.com.ofapps.nuvyo`
 (iPhone: `ios.bundleIdentifier`; Android: `android.package`, ambos no `app.json`). Depois de publicado, **não
-dá para trocar**. Mude agora se quiser outro.
+dá para trocar**. Foi escolhido seguindo o domínio da empresa (ofapps.com.br, ao contrário), padrão das lojas.
 
 ## Contas das lojas
 
