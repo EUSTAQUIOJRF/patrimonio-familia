@@ -219,3 +219,47 @@ export function Seletor<T extends string>({
     </View>
   )
 }
+
+/** Soma `delta` meses a um mês no formato AAAA-MM. */
+export function moverMes(mesTexto: string, delta: number): string {
+  const [a, m] = mesTexto.split('-').map(Number)
+  const d = new Date(a, m - 1 + delta, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** Mês em AAAA-MM com setas para o anterior e o próximo (no celular não há seletor de mês nativo). */
+export function CampoMes({ rotulo, valor, aoMudar }: { rotulo: string; valor: string; aoMudar: (m: string) => void }) {
+  const c = useCores()
+  const valido = /^\d{4}-(0[1-9]|1[0-2])$/.test(valor)
+  const seta = (txt: string, delta: number, nome: string) => (
+    <Pressable
+      onPress={() => valido && aoMudar(moverMes(valor, delta))}
+      accessibilityRole="button"
+      accessibilityLabel={nome}
+      disabled={!valido}
+      style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: c.borda, alignItems: 'center', justifyContent: 'center', backgroundColor: c.superficie }}
+    >
+      <Text style={{ color: c.texto, fontSize: 22 }}>{txt}</Text>
+    </Pressable>
+  )
+  return (
+    <View style={{ gap: 4 }}>
+      <Texto pequeno suave negrito>
+        {rotulo}
+      </Texto>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {seta('‹', -1, 'Mês anterior')}
+        <TextInput
+          value={valor}
+          onChangeText={aoMudar}
+          placeholder="AAAA-MM"
+          placeholderTextColor={c.textoSuave}
+          accessibilityLabel={`${rotulo} (AAAA-MM)`}
+          keyboardType="numbers-and-punctuation"
+          style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: c.borda, borderRadius: 12, textAlign: 'center', fontSize: 16, color: c.texto, backgroundColor: c.superficie }}
+        />
+        {seta('›', 1, 'Próximo mês')}
+      </View>
+    </View>
+  )
+}

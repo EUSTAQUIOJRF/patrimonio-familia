@@ -28,6 +28,13 @@ const IconeLancar = ({ color }: { color: import("react-native").ColorValue }) =>
   </Svg>
 )
 
+const IconeRendimentos = ({ color }: { color: import("react-native").ColorValue }) => (
+  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color as string} strokeWidth={2} strokeLinecap="round">
+    <Circle cx="12" cy="12" r="8.5" />
+    <Path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.7 2.5 1.8-1 1.5-2.5 1.9-2.5.8-2.5 1.9 1 1.8 2.5 1.8 2.5-.6 2.5-1.6" />
+  </Svg>
+)
+
 const IconeAjustes = ({ color }: { color: import("react-native").ColorValue }) => (
   <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color as string} strokeWidth={2} strokeLinecap="round">
     <Path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
@@ -86,6 +93,10 @@ export default function LayoutAbas() {
             <Tabs.Screen
               name="ativos"
               options={{ title: 'Ativos', tabBarIcon: ({ color }) => <IconeAtivos color={color} /> }}
+            />
+            <Tabs.Screen
+              name="rendimentos"
+              options={{ title: 'Rendimentos', tabBarIcon: ({ color }) => <IconeRendimentos color={color} /> }}
             />
             <Tabs.Screen
               name="ajustes"
