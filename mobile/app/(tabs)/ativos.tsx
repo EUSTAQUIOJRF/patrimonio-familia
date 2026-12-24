@@ -17,10 +17,11 @@ import {
   simboloPadrao,
 } from '../../../src/lib/ativos'
 import { lerValor } from '../../../src/lib/calculos'
-import { dataHoje, formatarPercentual, type Moeda } from '../../../src/lib/formato'
+import { dataHoje, formatarCompacto, formatarPercentual, type Moeda } from '../../../src/lib/formato'
 import type { ClasseAtivo } from '../../../src/lib/tipos'
 import BarrasInstituicoes from '../../src/components/BarrasInstituicoes'
-import { Abas, Aviso, Botao, Campo, Cartao, Seletor, Tela, Texto } from '../../src/components/ui'
+import RoscaFatias from '../../src/components/RoscaFatias'
+import { Abas, Aviso, Botao, Campo, Cartao, Hero, Seletor, Tela, Texto } from '../../src/components/ui'
 import { Valor, ValorDuplo } from '../../src/components/Valor'
 import { usePreferencias } from '../../src/contexts/PreferenciasContext'
 import { supabase } from '../../src/plataforma/supabase'
@@ -37,12 +38,12 @@ const MOEDAS: { id: Moeda; nome: string }[] = [
   { id: 'USD', nome: 'Dólar (US$)' },
 ]
 
-function Resultado({ valor, pct }: { valor: number | null; pct: number | null }) {
+function Resultado({ valor, pct, sobreHero }: { valor: number | null; pct: number | null; sobreHero?: boolean }) {
   const { privado } = usePreferencias()
   const c = useCores()
   if (valor === null || pct === null) return <Text style={{ color: c.textoSuave, fontSize: 13 }}>sem preço</Text>
   const sinal = valor > 0 ? '▲ +' : valor < 0 ? '▼ ' : ''
-  const cor = valor > 0 ? c.ok : valor < 0 ? c.erro : c.textoSuave
+  const cor = sobreHero ? '#ffffff' : valor > 0 ? c.ok : valor < 0 ? c.erro : c.textoSuave
   return <Text style={{ color: cor, fontWeight: '600', fontSize: 14 }}>{privado ? '••••' : `${sinal}${formatarPercentual(pct)}`}</Text>
 }
 
@@ -350,23 +351,23 @@ export default function Ativos() {
 
       {foraDaFamilia && <Aviso>{`${nomeEscopo} só aparece aqui, para acompanhamento. Não entra na soma da Família nem no Patrimônio.`}</Aviso>}
 
-      <Cartao>
-        <Texto pequeno suave negrito>{`Carteira · ${nomeEscopo}`}</Texto>
+      <Hero>
+        <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13, fontWeight: '700' }}>{`Carteira · ${nomeEscopo}`}</Text>
         {cart.linhas.length === 0 ? (
-          <Texto suave>
+          <Text style={{ color: '#ffffff', fontSize: 15 }}>
             {editavel ? 'Nenhum ativo ainda. Use o botão abaixo para adicionar o primeiro.' : 'Nenhum ativo cadastrado. Escolha uma pessoa para adicionar.'}
-          </Texto>
+          </Text>
         ) : (
           <>
-            <ValorDuplo brl={cart.total.brl} usd={cart.total.usd} tamanho="hero" />
+            <ValorDuplo brl={cart.total.brl} usd={cart.total.usd} tamanho="hero" sobreHero />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
-              <Text style={{ color: c.textoSuave, fontSize: 14 }}>Investido: </Text>
-              <Valor valor={cart.custo.brl} moeda="BRL" style={{ color: c.textoSuave, fontSize: 14 }} />
-              <Text style={{ color: c.textoSuave, fontSize: 14 }}> · Resultado: </Text>
-              <Valor valor={resultadoBrl} moeda="BRL" style={{ color: c.textoSuave, fontSize: 14 }} />
-              <Text style={{ color: c.textoSuave, fontSize: 14 }}> (</Text>
-              <Resultado valor={comPreco.length ? resultadoBrl : null} pct={pctGeral} />
-              <Text style={{ color: c.textoSuave, fontSize: 14 }}>)</Text>
+              <Text style={{ color: '#ffffff', fontSize: 14 }}>Investido: </Text>
+              <Valor valor={cart.custo.brl} moeda="BRL" style={{ color: '#ffffff', fontSize: 14 }} />
+              <Text style={{ color: '#ffffff', fontSize: 14 }}> · Resultado: </Text>
+              <Valor valor={resultadoBrl} moeda="BRL" style={{ color: '#ffffff', fontSize: 14 }} />
+              <Text style={{ color: '#ffffff', fontSize: 14 }}> (</Text>
+              <Resultado valor={comPreco.length ? resultadoBrl : null} pct={pctGeral} sobreHero />
+              <Text style={{ color: '#ffffff', fontSize: 14 }}>)</Text>
             </View>
             {cart.semPreco > 0 && (
               <Aviso>
@@ -380,7 +381,7 @@ export default function Ativos() {
           </>
         )}
         {editavel && !form && <Botao titulo="＋ Adicionar ativo" secundario aoPressionar={() => setForm({ chave: Date.now(), ativoId: '' })} />}
-      </Cartao>
+      </Hero>
 
       {editavel && form && pessoaDoEscopo && (
         <FormPosicao key={form.chave} pessoaId={pessoaDoEscopo.id} pessoaNome={pessoaDoEscopo.nome} ativoInicial={form.ativoId} aoFim={() => setForm(null)} />
@@ -390,6 +391,7 @@ export default function Ativos() {
         <>
           <Cartao>
             <Texto negrito>Por tipo de ativo</Texto>
+            <RoscaFatias fatias={classes} titulo={`R$ ${formatarCompacto(cart.total.brl)}`} subtitulo="Carteira" />
             <BarrasInstituicoes fatias={classes} todo="da carteira" />
           </Cartao>
 

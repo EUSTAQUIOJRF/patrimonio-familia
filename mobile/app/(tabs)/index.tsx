@@ -3,13 +3,14 @@ import { Pressable, Text, View } from 'react-native'
 import { useCambio } from '../../../src/contexts/CambioContext'
 import { useDados } from '../../../src/contexts/DadosContext'
 import { listaMeses, porInstituicao, porPessoa, retratoAte, serieMensal, totais, type ModoCambio } from '../../../src/lib/calculos'
-import { formatarPercentual, rotuloMes } from '../../../src/lib/formato'
+import { formatarCompacto, formatarPercentual, rotuloMes } from '../../../src/lib/formato'
 import BarrasInstituicoes from '../../src/components/BarrasInstituicoes'
 import CambioInfo from '../../src/components/CambioInfo'
 import GraficoEvolucao from '../../src/components/GraficoEvolucao'
-import { Aviso, Abas, Cartao, Texto, Tela } from '../../src/components/ui'
+import RoscaFatias from '../../src/components/RoscaFatias'
+import { Aviso, Abas, Cartao, Hero, Texto, Tela } from '../../src/components/ui'
 import { Valor, ValorDuplo } from '../../src/components/Valor'
-import { useCores } from '../../src/tema/cores'
+import { corDaCategoria, useCores } from '../../src/tema/cores'
 
 const FAMILIA = 'familia'
 
@@ -82,6 +83,17 @@ export default function Patrimonio() {
         </Cartao>
       ) : (
         <>
+          <Hero>
+            <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13, fontWeight: '700' }}>{`Patrimônio · ${nomeEscopo} · ${rotuloMes(mes)}`}</Text>
+            <ValorDuplo brl={calculo.total.brl} usd={calculo.total.usd} tamanho="hero" sobreHero />
+            {calculo.retrato.repetidos > 0 && (
+              <Text style={{ color: '#ffffff', fontSize: 13 }}>
+                {calculo.retrato.repetidos === 1 ? '1 saldo não foi lançado' : `${calculo.retrato.repetidos} saldos não foram lançados`} em {rotuloMes(mes)}; está valendo o último valor informado.
+              </Text>
+            )}
+            {taxa === null && <Text style={{ color: '#ffffff', fontSize: 13 }}>Sem cotação do dólar no momento: valores convertidos pelo câmbio da época de cada lançamento.</Text>}
+          </Hero>
+
           <Cartao>
             <Texto pequeno suave negrito>
               Mês
@@ -110,23 +122,11 @@ export default function Patrimonio() {
             <CambioInfo />
           </Cartao>
 
-          <Cartao>
-            <Texto pequeno suave negrito>
-              Patrimônio · {nomeEscopo} · {rotuloMes(mes)}
-            </Texto>
-            <ValorDuplo brl={calculo.total.brl} usd={calculo.total.usd} tamanho="hero" />
-            {calculo.retrato.repetidos > 0 && (
-              <Aviso>
-                {calculo.retrato.repetidos === 1 ? '1 saldo não foi lançado' : `${calculo.retrato.repetidos} saldos não foram lançados`} em {rotuloMes(mes)}; está valendo o último valor informado.
-              </Aviso>
-            )}
-            {taxa === null && <Aviso>Sem cotação do dólar no momento: valores convertidos pelo câmbio da época de cada lançamento.</Aviso>}
-          </Cartao>
 
           {escopo === FAMILIA && calculo.pessoas.length > 1 && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {calculo.pessoas.map((f) => (
-                <Cartao key={f.id} style={{ flexGrow: 1, flexBasis: '45%' }}>
+                <Cartao key={f.id} style={{ flexGrow: 1, flexBasis: '45%', borderTopWidth: 4, borderTopColor: corDaCategoria(c, f.id) }}>
                   <Texto pequeno suave negrito>
                     {f.nome}
                   </Texto>
@@ -146,6 +146,7 @@ export default function Patrimonio() {
             <Texto suave pequeno>
               Participação de cada instituição no total de {rotuloMes(mes)}.
             </Texto>
+            <RoscaFatias fatias={calculo.instituicoes} titulo={`R$ ${formatarCompacto(calculo.total.brl)}`} subtitulo="Total" />
             <BarrasInstituicoes fatias={calculo.instituicoes} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: c.borda, paddingTop: 8, marginTop: 4 }}>
               <Texto negrito>Total</Texto>

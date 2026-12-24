@@ -9,19 +9,26 @@ interface PreferenciasContexto {
   /** Moeda exibida em tamanho grande. A outra aparece menor. */
   moedaPrincipal: Moeda
   alternarMoeda: () => void
+  /** Tema: do aparelho (auto), claro ou escuro. */
+  tema: Tema
+  definirTema: (t: Tema) => void
 }
+
+export type Tema = 'auto' | 'claro' | 'escuro'
 
 const Contexto = createContext<PreferenciasContexto | null>(null)
 
 export function PreferenciasProvider({ children }: { children: ReactNode }) {
   const [privado, setPrivado] = useState(false)
   const [moedaPrincipal, setMoedaPrincipal] = useState<Moeda>('BRL')
+  const [tema, setTema] = useState<Tema>('auto')
 
   // As preferências ficam guardadas no aparelho (leitura assíncrona na abertura).
   useEffect(() => {
     void (async () => {
       try {
-        const [p, m] = await Promise.all([AsyncStorage.getItem('pf:privado'), AsyncStorage.getItem('pf:moeda')])
+        const [p, m, t] = await Promise.all([AsyncStorage.getItem('pf:privado'), AsyncStorage.getItem('pf:moeda'), AsyncStorage.getItem('pf:tema')])
+        if (t === 'claro' || t === 'escuro') setTema(t)
         if (p === 'sim') setPrivado(true)
         if (m === 'USD') setMoedaPrincipal('USD')
       } catch {
@@ -45,9 +52,14 @@ export function PreferenciasProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const definirTema = useCallback((t: Tema) => {
+    setTema(t)
+    void AsyncStorage.setItem('pf:tema', t).catch(() => {})
+  }, [])
+
   const valor = useMemo(
-    () => ({ privado, alternarPrivado, moedaPrincipal, alternarMoeda }),
-    [privado, alternarPrivado, moedaPrincipal, alternarMoeda],
+    () => ({ privado, alternarPrivado, moedaPrincipal, alternarMoeda, tema, definirTema }),
+    [privado, alternarPrivado, moedaPrincipal, alternarMoeda, tema, definirTema],
   )
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }

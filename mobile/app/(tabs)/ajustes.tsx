@@ -4,13 +4,13 @@ import { useState } from 'react'
 import { Switch, View } from 'react-native'
 import { useAuth } from '../../../src/contexts/AuthContext'
 import CambioInfo from '../../src/components/CambioInfo'
-import { Aviso, Botao, Cartao, Tela, Texto } from '../../src/components/ui'
+import { Aviso, Botao, Cartao, Seletor, Tela, Texto } from '../../src/components/ui'
 import { usePreferencias } from '../../src/contexts/PreferenciasContext'
 import { useCores } from '../../src/tema/cores'
 
 export default function Ajustes() {
   const { email, sair, possuiMfa } = useAuth()
-  const { privado, alternarPrivado, moedaPrincipal, alternarMoeda } = usePreferencias()
+  const { privado, alternarPrivado, moedaPrincipal, alternarMoeda, tema, definirTema } = usePreferencias()
   const c = useCores()
   const [msg, setMsg] = useState<string | null>(null)
   const [buscando, setBuscando] = useState(false)
@@ -59,6 +59,16 @@ export default function Ajustes() {
           <Texto>Esconder valores</Texto>
           <Switch value={privado} onValueChange={alternarPrivado} trackColor={{ true: c.marca }} accessibilityLabel="Esconder valores" />
         </View>
+        <Seletor
+          rotulo="Aparência"
+          itens={[
+            { id: 'auto', nome: 'Automático' },
+            { id: 'claro', nome: 'Claro' },
+            { id: 'escuro', nome: 'Escuro' },
+          ]}
+          valor={tema}
+          aoMudar={definirTema}
+        />
       </Cartao>
 
       <Cartao>

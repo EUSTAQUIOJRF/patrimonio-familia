@@ -52,7 +52,7 @@ function AcoesDoTopo() {
     borderRadius: 999,
     borderWidth: 1,
     borderColor: ativo ? c.marca : c.borda,
-    backgroundColor: ativo ? c.marca : 'transparent',
+    backgroundColor: ativo ? c.marca : c.superficie,
   })
   return (
     <View style={{ flexDirection: 'row', gap: 8, marginRight: 12 }}>
@@ -60,7 +60,7 @@ function AcoesDoTopo() {
         <Text style={{ color: c.texto, fontSize: 13, fontWeight: '600' }}>{moedaPrincipal === 'BRL' ? 'R$ → US$' : 'US$ → R$'}</Text>
       </Pressable>
       <Pressable onPress={alternarPrivado} accessibilityRole="button" accessibilityState={{ selected: privado }} accessibilityLabel="Esconder ou mostrar valores" style={chip(privado)}>
-        <Text style={{ color: privado ? c.marcaSobre : c.texto, fontSize: 13, fontWeight: '600' }}>{privado ? 'Oculto' : 'Visível'}</Text>
+        <Text style={{ color: privado ? c.marcaSobre : c.texto, fontSize: 13, fontWeight: '700' }}>{privado ? 'Oculto' : 'Visível'}</Text>
       </Pressable>
     </View>
   )
@@ -74,12 +74,34 @@ export default function LayoutAbas() {
         <AtivosProvider>
           <Tabs
             screenOptions={{
-              headerStyle: { backgroundColor: c.superficie },
-              headerTitleStyle: { color: c.texto, fontWeight: '700' },
+              headerStyle: { backgroundColor: c.fundo, shadowColor: 'transparent', elevation: 0, borderBottomWidth: 0 },
+              headerTitleStyle: { color: c.texto, fontWeight: '800', fontSize: 22 },
+              headerTitleAlign: 'left',
               headerRight: () => <AcoesDoTopo />,
-              tabBarActiveTintColor: c.marca,
+              tabBarActiveTintColor: c.destaque,
               tabBarInactiveTintColor: c.textoSuave,
-              tabBarStyle: { backgroundColor: c.superficie, borderTopColor: c.borda },
+              tabBarLabelStyle: { fontSize: 10, fontWeight: '700' },
+              // Barra flutuante, com cantos bem arredondados.
+              tabBarStyle: {
+                position: 'absolute',
+                left: 12,
+                right: 12,
+                bottom: 14,
+                height: 66,
+                paddingTop: 6,
+                paddingBottom: 8,
+                borderRadius: 33,
+                borderTopWidth: 1,
+                borderWidth: 1,
+                borderColor: c.borda,
+                backgroundColor: c.superficie,
+                shadowColor: c.sombra,
+                shadowOpacity: 0.25,
+                shadowRadius: 18,
+                shadowOffset: { width: 0, height: 8 },
+                elevation: 8,
+              },
+              tabBarItemStyle: { borderRadius: 26 },
             }}
           >
             <Tabs.Screen
@@ -96,7 +118,7 @@ export default function LayoutAbas() {
             />
             <Tabs.Screen
               name="rendimentos"
-              options={{ title: 'Rendimentos', tabBarIcon: ({ color }) => <IconeRendimentos color={color} /> }}
+              options={{ title: 'Rendimentos', tabBarLabel: 'Renda', tabBarIcon: ({ color }) => <IconeRendimentos color={color} /> }}
             />
             <Tabs.Screen
               name="ajustes"
