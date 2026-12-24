@@ -5,6 +5,7 @@ import { formatarVariacao, tempoRelativo } from '../../../../src/lib/apresentaca
 import { CLASSES, ROTULO_CLASSE_UM, ehManual, moedaPadrao, simboloPadrao } from '../../../../src/lib/ativos'
 import { formatarMoeda, type Moeda } from '../../../../src/lib/formato'
 import { buscarNoticias, type Noticia } from '../../../../src/lib/mercado'
+import { planoDoUsuario, temRecurso } from '../../../../src/lib/planos'
 import type { ClasseAtivo } from '../../../../src/lib/tipos'
 import { useCotacoesAoVivo } from '../../../../src/lib/useAoVivo'
 import { Abas, Aviso, Botao, Campo, Cartao, Seletor, Tela, Texto } from '../../../src/components/ui'
@@ -24,17 +25,23 @@ const MOEDAS: { id: Moeda; nome: string }[] = [
 const hora = (t: number) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
 export default function Favoritos() {
-  const { ativos, favoritos, avisoFavoritos, cotacoes, carregando, erro, recarregar } = useAtivos()
+  const { ativos, favoritos, grupos, gruposDisponiveis, avisoFavoritos, cotacoes, carregando, erro, recarregar } = useAtivos()
   const c = useCores()
   const [atualizando, setAtualizando] = useState(false)
 
+  const [grupoSel, setGrupoSel] = useState(TODOS)
+  const grupo = grupos.find((g) => g.id === grupoSel) ?? null
+  // se o grupo selecionado deixou de existir (apagado), volta para "Todos"
+  const grupoAtual = grupo?.id ?? TODOS
+
   const lista = useMemo(() => {
     const mapa = new Map(ativos.map((a) => [a.id, a]))
-    return favoritos.flatMap((f) => {
-      const a = mapa.get(f.ativo_id)
+    const ids = grupo ? grupo.ativos : favoritos.map((f) => f.ativo_id)
+    return ids.flatMap((id) => {
+      const a = mapa.get(id)
       return a ? [a] : []
     })
-  }, [ativos, favoritos])
+  }, [ativos, favoritos, grupo])
   const simbolos = useMemo(() => lista.filter((a) => !ehManual(a.classe)).map((a) => a.simbolo_cotacao), [lista])
   const vivo = useCotacoesAoVivo(simbolos)
 
@@ -51,7 +58,48 @@ export default function Favoritos() {
   const [tirar, setTirar] = useState<string | null>(null)
 
   const jaFavoritos = useMemo(() => new Set(favoritos.map((f) => f.ativo_id)), [favoritos])
-  const disponiveis = ativos.filter((a) => !jaFavoritos.has(a.id) && !ehManual(a.classe))
+  const jaNoGrupo = useMemo(() => new Set(grupo?.ativos ?? []), [grupo])
+  const disponiveis = ativos.filter((a) => !(grupo ? jaNoGrupo.has(a.id) : jaFavoritos.has(a.id)) && !ehManual(a.classe))
+
+  // grupos: criar, renomear, apagar
+  const [editandoGrupo, setEditandoGrupo] = useState<'novo' | 'renomear' | null>(null)
+  const [nomeGrupo, setNomeGrupo] = useState('')
+  const [apagarGrupo, setApagarGrupo] = useState(false)
+
+  async function salvarGrupo() {
+    setMsg(null)
+    const nome = nomeGrupo.trim()
+    if (!nome) return setMsg('Dê um nome ao grupo.')
+    if (nome.length > 40) return setMsg('Use até 40 letras no nome do grupo.')
+    if (grupos.some((g) => g.id !== grupo?.id && g.nome.toLowerCase() === nome.toLowerCase())) return setMsg('Já existe um grupo com esse nome.')
+    setSalvando(true)
+    try {
+      if (editandoGrupo === 'renomear' && grupo) {
+        const { error } = await supabase.from('grupos_favoritos').update({ nome }).eq('id', grupo.id)
+        if (error) throw new Error(error.message)
+      } else {
+        const { data, error } = await supabase.from('grupos_favoritos').insert({ nome, ordem: grupos.length }).select('id').single()
+        if (error) throw new Error(error.message)
+        setGrupoSel(data.id as string)
+      }
+      await recarregar()
+      setEditandoGrupo(null)
+      setNomeGrupo('')
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err))
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  async function excluirGrupo() {
+    if (!grupo) return
+    setApagarGrupo(false)
+    const { error } = await supabase.from('grupos_favoritos').delete().eq('id', grupo.id)
+    if (error) return setMsg(error.message)
+    setGrupoSel(TODOS)
+    await recarregar()
+  }
   const simboloAuto = simboloPadrao(ticker || 'TICKER', classe)
   const escolhido = ativos.find((a) => a.id === escolha)
 
@@ -69,8 +117,14 @@ export default function Favoritos() {
         id = data.id as string
       }
       if (!id) throw new Error('Escolha um ativo.')
-      const { error } = await supabase.from('favoritos').insert({ ativo_id: id, ordem: favoritos.length })
-      if (error) throw new Error(error.message)
+      if (!jaFavoritos.has(id)) {
+        const { error } = await supabase.from('favoritos').insert({ ativo_id: id, ordem: favoritos.length })
+        if (error) throw new Error(error.message)
+      }
+      if (grupo) {
+        const { error } = await supabase.from('grupo_ativos').insert({ grupo_id: grupo.id, ativo_id: id, ordem: grupo.ativos.length })
+        if (error) throw new Error(error.message)
+      }
       await recarregar()
       setEscolha('')
       setTicker('')
@@ -85,7 +139,10 @@ export default function Favoritos() {
 
   async function remover(ativoId: string) {
     setTirar(null)
-    const { error } = await supabase.from('favoritos').delete().eq('ativo_id', ativoId)
+    // dentro de um grupo, o × só tira do grupo; em "Todos", tira dos favoritos (e de todos os grupos)
+    const { error } = grupo
+      ? await supabase.from('grupo_ativos').delete().eq('grupo_id', grupo.id).eq('ativo_id', ativoId)
+      : await supabase.from('favoritos').delete().eq('ativo_id', ativoId)
     if (error) return setMsg(error.message)
     await recarregar()
   }
@@ -135,6 +192,16 @@ export default function Favoritos() {
     setAtualizando(false)
   }
 
+  if (!temRecurso(planoDoUsuario(), 'favoritos')) {
+    return (
+      <Tela>
+        <Cartao>
+          <Texto negrito>Favoritos faz parte do plano Premium</Texto>
+          <Texto suave>Acompanhe cotações e notícias dos ativos que você escolher, organizados em grupos.</Texto>
+        </Cartao>
+      </Tela>
+    )
+  }
   if (carregando && ativos.length === 0) {
     return (
       <Tela>
@@ -159,9 +226,61 @@ export default function Favoritos() {
     <Tela aoAtualizar={() => void atualizar()} atualizando={atualizando}>
       {avisoFavoritos && <Aviso erro>{avisoFavoritos}</Aviso>}
 
+      {gruposDisponiveis ? (
+        <Cartao>
+          <Texto negrito>Grupos</Texto>
+          <Abas
+            itens={[{ id: TODOS, nome: 'Todos' }, ...grupos.map((g) => ({ id: g.id, nome: g.nome }))]}
+            valor={grupoAtual}
+            aoMudar={(id) => {
+              setGrupoSel(id)
+              setEscolha('')
+              setListaAberta(false)
+              setEditandoGrupo(null)
+              setApagarGrupo(false)
+              setTirar(null)
+              setMsg(null)
+            }}
+          />
+          {editandoGrupo ? (
+            <View style={{ gap: 8 }}>
+              <Campo rotulo={editandoGrupo === 'novo' ? 'Nome do novo grupo' : 'Novo nome do grupo'} value={nomeGrupo} onChangeText={setNomeGrupo} placeholder="Ex.: Dividendos, Para comprar" maxLength={40} autoFocus />
+              {msg && <Aviso erro>{msg}</Aviso>}
+              <Botao titulo={editandoGrupo === 'novo' ? 'Criar grupo' : 'Salvar nome'} aoPressionar={() => void salvarGrupo()} carregando={salvando} />
+              <Botao titulo="Cancelar" secundario aoPressionar={() => { setEditandoGrupo(null); setMsg(null) }} />
+            </View>
+          ) : (
+            <View style={{ flexDirection: 'row', gap: 18, flexWrap: 'wrap' }}>
+              <Pressable onPress={() => { setNomeGrupo(''); setMsg(null); setEditandoGrupo('novo') }} accessibilityRole="button" hitSlop={8}>
+                <Text style={{ color: c.marca, fontWeight: '700' }}>＋ Novo grupo</Text>
+              </Pressable>
+              {grupo && (
+                <>
+                  <Pressable onPress={() => { setNomeGrupo(grupo.nome); setMsg(null); setEditandoGrupo('renomear') }} accessibilityRole="button" hitSlop={8}>
+                    <Text style={{ color: c.marca, fontWeight: '700' }}>Renomear</Text>
+                  </Pressable>
+                  <Pressable onPress={() => setApagarGrupo((v) => !v)} accessibilityRole="button" hitSlop={8}>
+                    <Text style={{ color: c.erro, fontWeight: '700' }}>Excluir grupo</Text>
+                  </Pressable>
+                </>
+              )}
+            </View>
+          )}
+          {apagarGrupo && grupo && (
+            <View style={{ gap: 8 }}>
+              <Aviso>{`Excluir o grupo "${grupo.nome}"? Os ativos continuam nos favoritos e na carteira; só o grupo some.`}</Aviso>
+              <Botao titulo="Sim, excluir grupo" aoPressionar={() => void excluirGrupo()} />
+              <Botao titulo="Não" secundario aoPressionar={() => setApagarGrupo(false)} />
+            </View>
+          )}
+        </Cartao>
+      ) : (
+        favoritos.length > 0 && <Aviso>Para criar grupos de favoritos, rode o arquivo supabase/08_grupos_favoritos.sql no SQL Editor do Supabase.</Aviso>
+      )}
+
       <Cartao>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Texto negrito>Cotações</Texto>
+          <Texto negrito>{grupo ? `Cotações · ${grupo.nome}` : 'Cotações'}</Texto>
           <Pressable onPress={() => void vivo.atualizar()} disabled={vivo.carregando || lista.length === 0} accessibilityRole="button" hitSlop={10}>
             <Text style={{ color: c.marca, fontWeight: '700' }}>{vivo.carregando ? 'Atualizando…' : 'Atualizar agora'}</Text>
           </Pressable>
@@ -172,7 +291,7 @@ export default function Favoritos() {
         {vivo.erro && <Aviso>{`${vivo.erro} Mostrando o último preço salvo, quando houver.`}</Aviso>}
 
         {lista.length === 0 ? (
-          <Texto suave>Nenhum favorito ainda. Adicione o primeiro abaixo.</Texto>
+          <Texto suave>{grupo ? 'Este grupo está vazio. Adicione o primeiro ativo abaixo.' : 'Nenhum favorito ainda. Adicione o primeiro abaixo.'}</Texto>
         ) : (
           lista.map((a, n) => {
             const q = vivo.dados[a.simbolo_cotacao]
@@ -213,7 +332,7 @@ export default function Favoritos() {
                   <Pressable
                     onPress={() => setTirar(tirar === a.id ? null : a.id)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Tirar ${a.ticker} dos favoritos`}
+                    accessibilityLabel={grupo ? `Tirar ${a.ticker} do grupo ${grupo.nome}` : `Tirar ${a.ticker} dos favoritos`}
                     style={{ width: 36, height: 40, alignItems: 'center', justifyContent: 'center' }}
                   >
                     <Text style={{ color: c.textoSuave, fontSize: 22 }}>×</Text>
@@ -221,7 +340,7 @@ export default function Favoritos() {
                 </View>
                 {tirar === a.id && (
                   <View style={{ gap: 8 }}>
-                    <Aviso>{`Tirar ${a.ticker} dos favoritos? (O ativo e a carteira não são afetados.)`}</Aviso>
+                    <Aviso>{grupo ? `Tirar ${a.ticker} do grupo ${grupo.nome}? (Ele continua nos favoritos.)` : `Tirar ${a.ticker} dos favoritos? Ele também sai dos grupos. (O ativo e a carteira não são afetados.)`}</Aviso>
                     <Botao titulo="Sim, tirar" aoPressionar={() => void remover(a.id)} />
                     <Botao titulo="Não" secundario aoPressionar={() => setTirar(null)} />
                   </View>
@@ -233,7 +352,7 @@ export default function Favoritos() {
       </Cartao>
 
       <Cartao>
-        <Texto negrito>Adicionar favorito</Texto>
+        <Texto negrito>{grupo ? `Adicionar ao grupo ${grupo.nome}` : 'Adicionar favorito'}</Texto>
         <View style={{ gap: 4 }}>
           <Texto pequeno suave negrito>Ativo</Texto>
           <Botao titulo={escolha === NOVO ? '＋ Novo ativo' : escolhido ? `${escolhido.ticker} · ${ROTULO_CLASSE_UM[escolhido.classe]}` : 'Escolher…'} secundario aoPressionar={() => setListaAberta((v) => !v)} />
@@ -282,7 +401,7 @@ export default function Favoritos() {
           </>
         )}
         {msg && <Aviso erro>{msg}</Aviso>}
-        <Botao titulo="Adicionar aos favoritos" aoPressionar={() => void adicionar()} carregando={salvando} desativado={!escolha} />
+        <Botao titulo={grupo ? 'Adicionar ao grupo' : 'Adicionar aos favoritos'} aoPressionar={() => void adicionar()} carregando={salvando} desativado={!escolha} />
       </Cartao>
 
       <Cartao>

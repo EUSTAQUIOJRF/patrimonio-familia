@@ -1,3 +1,4 @@
+import { planoDoUsuario, temRecurso } from '../../../../src/lib/planos'
 import { useRouter } from 'expo-router'
 import { Pressable, Text, View } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
@@ -39,12 +40,13 @@ function Icone({ nome, cor }: { nome: 'meta' | 'favorito' | 'comparar' | 'ajuste
 export default function Mais() {
   const router = useRouter()
   const c = useCores()
-  const itens = [
+  const todos = [
     { rota: '/mais/metas', nome: 'Metas', desc: 'Quanto falta para cada objetivo, sem misturar com o patrimônio total.', icone: 'meta', cor: c.categorias[2] },
     { rota: '/mais/favoritos', nome: 'Favoritos', desc: 'Cotações ao vivo e notícias dos ativos que você acompanha.', icone: 'favorito', cor: c.categorias[3] },
     { rota: '/mais/comparar', nome: 'Comparar', desc: 'Compare de 2 a 5 ativos: preço em 12 meses, desempenho e indicadores.', icone: 'comparar', cor: c.categorias[5] },
     { rota: '/mais/ajustes', nome: 'Ajustes', desc: 'Conta, aparência (claro e escuro), dólar e atualização do app.', icone: 'ajustes', cor: c.categorias[0] },
   ] as const
+  const itens = todos.filter((i) => i.rota !== '/mais/favoritos' || temRecurso(planoDoUsuario(), 'favoritos'))
   return (
     <Tela>
       {itens.map((i) => (
