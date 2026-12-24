@@ -22,7 +22,7 @@ export default function Login() {
   }
 
   return (
-    <TelaAuth titulo="Patrimônio Família" subtitulo="Entre para ver o patrimônio.">
+    <TelaAuth titulo="Entrar" subtitulo="Seu patrimônio em evolução.">
       <Campo rotulo="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="username" />
       <Campo rotulo="Senha" value={senha} onChangeText={setSenha} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" onSubmitEditing={() => void aoEnviar()} />
       {erro && <Aviso erro>{erro}</Aviso>}

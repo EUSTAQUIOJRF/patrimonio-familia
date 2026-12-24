@@ -1,4 +1,6 @@
-# Patrimônio Família — app do celular (Expo)
+# Nuvio — app do celular (Expo)
+
+*Seu patrimônio em evolução.*
 
 App nativo (iPhone e Android) feito com Expo / React Native. Usa o **mesmo Supabase** e as **mesmas funções
 da Netlify** do site, e reaproveita a lógica da pasta `../src/lib` e `../src/contexts` (cálculos, metas,
@@ -57,7 +59,7 @@ eas build --profile production --platform all   # versão para as lojas
 eas submit --platform all                       # envia para App Store Connect e Google Play
 ```
 
-**Antes do primeiro build de produção**, decida o identificador do app. Está como `com.itmalia.patrimonio`
+**Antes do primeiro build de produção**, decida o identificador do app. Está como `com.itmalia.nuvio`
 (iPhone: `ios.bundleIdentifier`; Android: `android.package`, ambos no `app.json`). Depois de publicado, **não
 dá para trocar**. Mude agora se quiser outro.
 
@@ -85,3 +87,11 @@ empacotar: `src/lib/supabase.ts` e `src/lib/plataforma.ts` (web) viram `mobile/s
 `mobile/src/components`.
 
 Conferência local: `npx tsc --noEmit` e `npx expo export --platform android`.
+
+## Marca (Nuvio)
+
+O símbolo (barras ascendentes com curva, azul-marinho, turquesa e verde) está em `../design/nuvio-icon.svg`
+(ícone completo) e `../design/nuvio-simbolo.svg` (só o símbolo, para o ícone adaptativo do Android e a tela
+de abertura). Os PNGs de `assets/` saem desses arquivos (`rsvg-convert -w 1024 -h 1024 arquivo.svg -o arquivo.png`).
+Se você tiver o arquivo original em alta resolução, basta substituir `assets/icon.png` (1024×1024, sem
+transparência).

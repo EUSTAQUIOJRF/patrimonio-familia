@@ -1,30 +1,30 @@
 {
   "expo": {
-    "name": "Patrimônio Família",
-    "slug": "patrimonio-familia",
+    "name": "Nuvio",
+    "slug": "nuvio",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "patrimonio",
+    "scheme": "nuvio",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "runtimeVersion": { "policy": "appVersion" },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0f766e"
+      "backgroundColor": "#0a2a66"
     },
     "ios": {
-      "bundleIdentifier": "com.itmalia.patrimonio",
+      "bundleIdentifier": "com.itmalia.nuvio",
       "supportsTablet": false,
       "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
-      "package": "com.itmalia.patrimonio",
+      "package": "com.itmalia.nuvio",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-monochrome.png",
-        "backgroundColor": "#0f766e"
+        "backgroundColor": "#0a2a66"
       }
     },
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
