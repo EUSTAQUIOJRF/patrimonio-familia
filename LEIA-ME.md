@@ -317,3 +317,13 @@ Cripto, **Renda fixa e Tesouro Direto** (em reais, sem cotação automática: vo
 **Passo obrigatório (uma vez):** no Supabase, SQL Editor → New query → colar o conteúdo de `supabase/06_classes.sql` → Run.
 Ele libera os novos tipos e troca o antigo tipo "Exterior" por "Stock" nos ativos que você já tinha.
 Depois faça o push normalmente.
+
+## Atualização: mudar o tipo de um ativo já cadastrado
+
+Em Ativos, escolha o ativo na lista: agora aparecem os campos **Tipo** e **Moeda do preço** para corrigir (ex.: SGOV de ETF para ETF exterior). Não precisa excluir nem recadastrar.
+
+## App do celular (Expo)
+
+O app de iPhone/Android fica na pasta `mobile/` e usa o mesmo Supabase e as mesmas funções da Netlify.
+Passo a passo (contas, ligação com o GitHub, atualizações pelo ar, lojas): veja `mobile/LEIA-ME.md`.
+A Netlify ignora mudanças que só mexem em `mobile/`, para não gastar créditos de build.

@@ -10,6 +10,7 @@ import {
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { traduzirErroAuth } from '../lib/formato'
+import { urlRetorno } from '../lib/plataforma'
 
 type Estado = 'carregando' | 'deslogado' | 'precisa_mfa' | 'logado'
 
@@ -106,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const enviarRecuperacao = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/`,
+      redirectTo: urlRetorno(),
     })
     return error ? traduzirErroAuth(error.message) : null
   }, [])

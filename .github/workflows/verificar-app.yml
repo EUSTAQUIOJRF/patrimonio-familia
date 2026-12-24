@@ -1,0 +1,32 @@
+name: Verificar app
+
+# Confere o app do celular em todo push/PR que mexa nele ou na lógica compartilhada.
+on:
+  push:
+    paths: ['mobile/**', 'src/lib/**', 'src/contexts/**']
+  pull_request:
+    paths: ['mobile/**', 'src/lib/**', 'src/contexts/**']
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Tipos (TypeScript)
+        run: npx tsc --noEmit
+      - name: Compila o pacote do Android
+        env:
+          CI: '1'
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: chave-de-teste
+        run: npx expo export --platform android --output-dir /tmp/saida

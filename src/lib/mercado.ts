@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { API_BASE } from './plataforma'
 
 export interface CotacaoVivo {
   preco: number
@@ -30,7 +31,7 @@ async function chamar<T>(rota: string, params: Record<string, string>): Promise<
   const token = data.session?.access_token
   if (!token) throw new Error('Sessão expirada. Entre de novo.')
   const q = new URLSearchParams(params).toString()
-  const r = await fetch(`/.netlify/functions/${rota}?${q}`, {
+  const r = await fetch(`${API_BASE}/.netlify/functions/${rota}?${q}`, {
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(20000),
   })

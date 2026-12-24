@@ -1,6 +1,8 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Mudou só o app do celular (pasta mobile) ou arquivos de design? Não gasta build/créditos da Netlify.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!mobile' ':!design' ':!.github' ':!LEIA-ME.md'"
 
 [functions]
   directory = "netlify/functions"
