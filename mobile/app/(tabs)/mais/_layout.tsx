@@ -11,6 +11,7 @@ export default function LayoutMais() {
       <Stack.Screen name="index" options={{ title: 'Mais' }} />
       <Stack.Screen name="metas" options={{ title: 'Metas' }} />
       <Stack.Screen name="favoritos" options={{ title: 'Favoritos' }} />
+      <Stack.Screen name="comparar" options={{ title: 'Comparar' }} />
       <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
     </Stack>
   )
