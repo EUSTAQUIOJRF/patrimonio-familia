@@ -10,14 +10,12 @@ export interface PropsBarra {
     string,
     { options: { title?: string; tabBarLabel?: unknown; tabBarAccessibilityLabel?: string; tabBarIcon?: (p: { focused: boolean; color: string; size: number }) => ReactNode } }
   >
-  navigation: {
-    emit: (e: { type: 'tabPress' | 'tabLongPress'; target: string; canPreventDefault?: boolean }) => { defaultPrevented: boolean }
-    navigate: (nome: string) => void
-  }
+  emitter: { emit: (e: { type: 'tabPress' | 'tabLongPress'; target: string; canPreventDefault?: boolean }) => { defaultPrevented: boolean } }
+  navigateToTab: (chave: string) => void
 }
 
 /** Barra de abas flutuante: uma pílula solta do fundo, acima da área do gesto de início do iPhone. */
-export default function BarraFlutuante({ state, descriptors, navigation }: PropsBarra) {
+export default function BarraFlutuante({ state, descriptors, emitter, navigateToTab }: PropsBarra) {
   const c = useCores()
   const insets = useSafeAreaInsets()
   return (
@@ -50,10 +48,10 @@ export default function BarraFlutuante({ state, descriptors, navigation }: Props
               accessibilityState={{ selected: foco }}
               accessibilityLabel={options.tabBarAccessibilityLabel ?? rotulo}
               onPress={() => {
-                const e = navigation.emit({ type: 'tabPress', target: rota.key, canPreventDefault: true })
-                if (!foco && !e.defaultPrevented) navigation.navigate(rota.name)
+                const e = emitter.emit({ type: 'tabPress', target: rota.key, canPreventDefault: true })
+                if (!foco && !e.defaultPrevented) navigateToTab(rota.key)
               }}
-              onLongPress={() => navigation.emit({ type: 'tabLongPress', target: rota.key })}
+              onLongPress={() => emitter.emit({ type: 'tabLongPress', target: rota.key })}
               style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }}
             >
               {options.tabBarIcon?.({ focused: foco, color: cor, size: 24 })}
