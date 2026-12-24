@@ -90,12 +90,12 @@ export default function GraficoEvolucao({ pontos }: { pontos: PontoMensal[] }) {
               </SvgText>
             ) : null,
           )}
-          {n > 1 && <Path d={area} fill={c.marca} fillOpacity={0.12} />}
-          {n > 1 && <Path d={linha} fill="none" stroke={c.marca} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
+          {n > 1 && <Path d={area} fill={c.destaque} fillOpacity={0.12} />}
+          {n > 1 && <Path d={linha} fill="none" stroke={c.destaque} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
           {ativo !== null && <Line x1={x(ativo)} x2={x(ativo)} y1={MARGEM.topo} y2={base} stroke={c.textoSuave} strokeWidth={1} strokeDasharray="3 3" />}
           {pontos.map((p, i) =>
             n <= 12 || i === n - 1 || i === ativo ? (
-              <Circle key={p.mes} cx={x(i)} cy={y(valorDe(p, principal))} r={ativo === i ? 6 : 4.5} fill={c.marca} stroke={c.superficie} strokeWidth={2} />
+              <Circle key={p.mes} cx={x(i)} cy={y(valorDe(p, principal))} r={ativo === i ? 6 : 4.5} fill={c.destaque} stroke={c.superficie} strokeWidth={2} />
             ) : null,
           )}
         </Svg>

@@ -31,7 +31,7 @@ export default function BarrasInstituicoes({ fatias, todo = 'do patrimônio' }: 
             accessibilityLabel={`${f.nome}: ${formatarPercentual(f.pct)} ${todo}`}
             style={{ height: 10, borderRadius: 5, backgroundColor: c.borda, overflow: 'hidden' }}
           >
-            <View style={{ height: 10, borderRadius: 5, backgroundColor: c.marca, width: `${Math.max(0, (f.pct / maior) * 100)}%` }} />
+            <View style={{ height: 10, borderRadius: 5, backgroundColor: c.destaque, width: `${Math.max(0, (f.pct / maior) * 100)}%` }} />
           </View>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             <Text style={{ color: c.textoSuave, fontSize: 13 }}>{formatarPercentual(f.pct)}</Text>
