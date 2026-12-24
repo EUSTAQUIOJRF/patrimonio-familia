@@ -8,13 +8,9 @@ ativos, login). Só as telas são específicas do app.
 
 ## O que já existe no app
 
-- Login, verificação em duas etapas (código do autenticador) e recuperação de senha.
-- Aba **Patrimônio** completa: Família/pessoas, mês, dólar de hoje/da época, total, por banco, evolução (gráfico).
-- **Ajustes**: moeda principal, esconder valores, dólar, sair, procurar atualização.
-- Sessão guardada no cofre do aparelho (Keychain/Keystore).
-
-Telas que ainda estão só no site e chegam ao app nas próximas etapas: Lançar, Ativos, Rendimentos,
-Favoritos, Metas, Comparar.
+Todas as telas do site: **Patrimônio**, **Lançar**, **Ativos**, **Renda** (rendimentos) e, na aba **Mais**,
+**Metas**, **Favoritos**, **Comparar** e **Ajustes**. Também: login, verificação em duas etapas, recuperação de
+senha, modo privacidade, moeda principal, tema claro/escuro/automático e sessão guardada no cofre do aparelho.
 
 ## Rodar no seu computador (Mac)
 
