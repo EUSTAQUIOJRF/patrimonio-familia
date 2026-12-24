@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { supabase } from '../lib/supabase'
 import { traduzirErroAuth, type Moeda } from '../lib/formato'
-import type { Ativo, ClasseAtivo, Cotacao, Favorito, Posicao, Provento, TipoProvento } from '../lib/tipos'
+import type { Ativo, ClasseAtivo, Cotacao, Favorito, GrupoFavoritos, Posicao, Provento, TipoProvento } from '../lib/tipos'
 import type { Meta, TipoMeta } from '../lib/metas'
 
 interface AtivosContexto {
@@ -19,6 +19,9 @@ interface AtivosContexto {
   cotacoes: Map<string, Cotacao>
   proventos: Provento[]
   favoritos: Favorito[]
+  /** Grupos de favoritos (vazio se o 08_grupos_favoritos.sql ainda não foi rodado). */
+  grupos: GrupoFavoritos[]
+  gruposDisponiveis: boolean
   /** Aviso se a tabela de favoritos ainda não existe (Fase 3 não instalada). */
   avisoFavoritos: string | null
   metas: Meta[]
@@ -66,6 +69,8 @@ export function AtivosProvider({ children }: { children: ReactNode }) {
   const [cotacoes, setCotacoes] = useState<Map<string, Cotacao>>(new Map())
   const [proventos, setProventos] = useState<Provento[]>([])
   const [favoritos, setFavoritos] = useState<Favorito[]>([])
+  const [grupos, setGrupos] = useState<GrupoFavoritos[]>([])
+  const [gruposDisponiveis, setGruposDisponiveis] = useState(false)
   const [avisoFavoritos, setAvisoFavoritos] = useState<string | null>(null)
   const [metas, setMetas] = useState<Meta[]>([])
   const [avisoMetas, setAvisoMetas] = useState<string | null>(null)
@@ -74,7 +79,7 @@ export function AtivosProvider({ children }: { children: ReactNode }) {
 
   const recarregar = useCallback(async () => {
     try {
-      const [a, p, c, pr, fav, met] = await Promise.all([
+      const [a, p, c, pr, fav, gru, gat, met] = await Promise.all([
         supabase
           .from('ativos')
           .select('id, ticker, nome, classe, moeda, simbolo_cotacao, ativo')
@@ -83,6 +88,8 @@ export function AtivosProvider({ children }: { children: ReactNode }) {
         supabase.from('cotacoes_ultimas').select('ativo_id, data, preco, fonte'),
         buscarProventos(),
         supabase.from('favoritos').select('ativo_id, ordem').order('ordem'),
+        supabase.from('grupos_favoritos').select('id, nome, ordem').order('ordem').order('criado_em'),
+        supabase.from('grupo_ativos').select('grupo_id, ativo_id, ordem').order('ordem'),
         supabase
           .from('metas')
           .select('*')
@@ -135,6 +142,20 @@ export function AtivosProvider({ children }: { children: ReactNode }) {
         setFavoritos(fav.data.map((r) => ({ ativo_id: r.ativo_id as string, ordem: Number(r.ordem) })))
         setAvisoFavoritos(null)
       }
+      if (gru.error || gat.error) {
+        setGrupos([])
+        setGruposDisponiveis(false)
+      } else {
+        setGrupos(
+          gru.data.map((g) => ({
+            id: g.id as string,
+            nome: g.nome as string,
+            ordem: Number(g.ordem),
+            ativos: gat.data.filter((x) => x.grupo_id === g.id).map((x) => x.ativo_id as string),
+          })),
+        )
+        setGruposDisponiveis(true)
+      }
       if (met.error) {
         setMetas([])
         setAvisoMetas(
@@ -176,8 +197,8 @@ export function AtivosProvider({ children }: { children: ReactNode }) {
   }, [recarregar])
 
   const valor = useMemo(
-    () => ({ ativos, posicoes, cotacoes, proventos, favoritos, avisoFavoritos, metas, avisoMetas, carregando, erro, recarregar }),
-    [ativos, posicoes, cotacoes, proventos, favoritos, avisoFavoritos, metas, avisoMetas, carregando, erro, recarregar],
+    () => ({ ativos, posicoes, cotacoes, proventos, favoritos, grupos, gruposDisponiveis, avisoFavoritos, metas, avisoMetas, carregando, erro, recarregar }),
+    [ativos, posicoes, cotacoes, proventos, favoritos, grupos, gruposDisponiveis, avisoFavoritos, metas, avisoMetas, carregando, erro, recarregar],
   )
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }

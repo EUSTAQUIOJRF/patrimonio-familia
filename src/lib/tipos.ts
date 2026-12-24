@@ -88,6 +88,15 @@ export interface Provento {
   observacao: string | null
 }
 
+/** Grupo de favoritos com nome livre; um ativo pode estar em vários grupos. */
+export interface GrupoFavoritos {
+  id: string
+  nome: string
+  ordem: number
+  /** Ids dos ativos do grupo, na ordem. */
+  ativos: string[]
+}
+
 /** Ativo marcado como favorito (acompanhado na tela Favoritos). */
 export interface Favorito {
   ativo_id: string

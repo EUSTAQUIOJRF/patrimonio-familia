@@ -334,3 +334,10 @@ Cada meta mede só o que ela diz, sem depender do patrimônio total: **patrimôn
 (ex.: US$ 5.000 só em dólar), **um tipo de ativo** (ex.: só FIIs) ou **um ativo** (em valor ou cotas).
 Para liberar os dois tipos novos, rode uma vez `supabase/07_metas_independentes.sql` no SQL Editor do Supabase.
 No app e no site as telas Metas e Favoritos usam a mesma lógica (`src/lib/metas.ts`, com testes).
+
+## Grupos de favoritos e planos (fase 11)
+
+- **Grupos:** na aba Favoritos do app, crie grupos com o nome que quiser ("Dividendos", "Para comprar"…), renomeie ou exclua. Um ativo pode estar em vários grupos. Dentro de um grupo, o × tira só do grupo; em "Todos", tira dos favoritos e, junto, de todos os grupos. Adicionar um ativo a um grupo já o põe nos favoritos.
+- **Banco:** rode **uma vez** `supabase/08_grupos_favoritos.sql` no SQL Editor do Supabase (depois do `04_fase3.sql`). Sem isso o app funciona, só não mostra os grupos.
+- **Planos:** `src/lib/planos.ts` define o que cada plano tem (básico: sem favoritos; premium: com favoritos). Hoje todo usuário é premium. Na venda, basta `planoDoUsuario()` ler a assinatura real; as telas já perguntam `temRecurso(plano, 'favoritos')`.
+- **Antes de vender:** hoje todo usuário logado vê todos os dados (feito para a família). Para vender é preciso separar os dados por conta/família e integrar a cobrança das lojas. É uma fase própria.
