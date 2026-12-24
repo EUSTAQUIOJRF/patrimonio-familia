@@ -4,7 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { Tela } from '../../../src/components/ui'
 import { useCores } from '../../../src/tema/cores'
 
-function Icone({ nome, cor }: { nome: 'meta' | 'favorito' | 'ajustes'; cor: string }) {
+function Icone({ nome, cor }: { nome: 'meta' | 'favorito' | 'comparar' | 'ajustes'; cor: string }) {
   const comum = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: cor, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   if (nome === 'meta')
     return (
@@ -18,6 +18,13 @@ function Icone({ nome, cor }: { nome: 'meta' | 'favorito' | 'ajustes'; cor: stri
     return (
       <Svg {...comum}>
         <Path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8L12 3.5z" />
+      </Svg>
+    )
+  if (nome === 'comparar')
+    return (
+      <Svg {...comum}>
+        <Path d="M3 17l5-6 4 3 8-9" />
+        <Path d="M3 21l5-3 4 1 8-6" />
       </Svg>
     )
   return (
@@ -35,6 +42,7 @@ export default function Mais() {
   const itens = [
     { rota: '/mais/metas', nome: 'Metas', desc: 'Quanto falta para cada objetivo, sem misturar com o patrimônio total.', icone: 'meta', cor: c.categorias[2] },
     { rota: '/mais/favoritos', nome: 'Favoritos', desc: 'Cotações ao vivo e notícias dos ativos que você acompanha.', icone: 'favorito', cor: c.categorias[3] },
+    { rota: '/mais/comparar', nome: 'Comparar', desc: 'Compare de 2 a 5 ativos: preço em 12 meses, desempenho e indicadores.', icone: 'comparar', cor: c.categorias[5] },
     { rota: '/mais/ajustes', nome: 'Ajustes', desc: 'Conta, aparência (claro e escuro), dólar e atualização do app.', icone: 'ajustes', cor: c.categorias[0] },
   ] as const
   return (
