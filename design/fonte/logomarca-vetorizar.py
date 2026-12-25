@@ -5,7 +5,7 @@ im=Image.open('/home/claude/patrimonio-familia/design/nuvyo-logomarca.png').conv
 W0,H0=im.size
 a=np.array(im).astype(np.float32)
 big=cv2.resize(a,(W0*K,H0*K),interpolation=cv2.INTER_CUBIC)
-al=cv2.GaussianBlur(big[...,3],(0,0),K*0.7)/255
+al=cv2.GaussianBlur(big[...,3],(0,0),K*1.6)/255
 rgb=big[...,:3]
 navy=np.array([0,21,69],np.float32)
 dist=np.linalg.norm(rgb-navy,axis=2)
@@ -13,7 +13,7 @@ sil=(al>0.5)
 rib=(al>0.9)&(dist>32)
 rib=cv2.morphologyEx(rib.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5*K,5*K),np.uint8))
 rib=cv2.morphologyEx(rib,cv2.MORPH_CLOSE,np.ones((5*K,5*K),np.uint8)).astype(bool)
-rib=(cv2.GaussianBlur(rib.astype(np.float32),(0,0),K*2.0)>0.5)
+rib=(cv2.GaussianBlur(rib.astype(np.float32),(0,0),K*3.5)>0.5)
 n,lab,st,_=cv2.connectedComponentsWithStats(rib.astype(np.uint8),connectivity=8)
 big_i=1+int(np.argmax(st[1:,4])); rib=(lab==big_i)
 print('ribbon bbox',st[big_i][:4]/K,'area',st[big_i][4]/K/K)
@@ -27,7 +27,7 @@ main=rib&~tail
 main=cv2.dilate(main.astype(np.uint8),np.ones((5*K,5*K),np.uint8)).astype(bool)&sil1&cv2.dilate(rib.astype(np.uint8),np.ones((5*K,5*K),np.uint8)).astype(bool)
 def trace(mask,ts=30):
     bm=potrace.Bitmap(~mask.astype(bool))
-    pl=bm.trace(turdsize=ts*K*K//4,turnpolicy=potrace.POTRACE_TURNPOLICY_MINORITY,alphamax=1.0,opticurve=True,opttolerance=0.4)
+    pl=bm.trace(turdsize=ts*K*K//4,turnpolicy=potrace.POTRACE_TURNPOLICY_MINORITY,alphamax=1.0,opticurve=True,opttolerance=1.0)
     f=lambda p:f"{p.x/K:.1f},{p.y/K:.1f}"; d=[]
     for c in pl:
         d.append('M'+f(c.start_point))
