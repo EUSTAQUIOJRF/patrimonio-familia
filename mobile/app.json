@@ -14,7 +14,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0a2a66"
+      "backgroundColor": "#061a48"
     },
     "ios": {
       "bundleIdentifier": "br.com.ofapps.nuvyo",
@@ -27,8 +27,9 @@
       "package": "br.com.ofapps.nuvyo",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundImage": "./assets/adaptive-background.png",
         "monochromeImage": "./assets/adaptive-monochrome.png",
-        "backgroundColor": "#0a2a66"
+        "backgroundColor": "#061a48"
       }
     },
     "web": {
