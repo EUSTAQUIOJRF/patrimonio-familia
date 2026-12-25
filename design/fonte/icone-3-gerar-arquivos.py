@@ -8,7 +8,7 @@ def sym_defs():
         d+=f'<linearGradient id="b{n}" gradientUnits="userSpaceOnUse" x1="0" y1="{b["y0"]}" x2="0" y2="{b["y1"]}">{stops(b["stops"])}</linearGradient>'
     s=D['sw']
     d+=f'<linearGradient id="sw" gradientUnits="userSpaceOnUse" x1="{s["p0"][0]:.0f}" y1="{s["p0"][1]:.0f}" x2="{s["p1"][0]:.0f}" y2="{s["p1"][1]:.0f}">{stops(s["stops"])}</linearGradient>'
-    d+='<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="250" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>'
+    d+='<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="250" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.33"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>'
     d+='<mask id="mfade" maskUnits="userSpaceOnUse" x="-40" y="0" width="900" height="820"><rect x="-40" y="0" width="900" height="820" fill="url(#fade)"/></mask>'
     return d
 def sym_body(mono=False):

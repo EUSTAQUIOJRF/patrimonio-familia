@@ -74,8 +74,10 @@ export function MarcaNuvyo({ tamanho = 48, fundo = true }: { tamanho?: number; f
             <Stop offset="1.0" stopColor="#e7f99e" />
         </LinearGradient>
         <LinearGradient id="nvfade" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="250" y2="0">
-          <Stop offset="0" stopColor="#000000" />
-          <Stop offset="1" stopColor="#ffffff" />
+          <Stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+          <Stop offset="0.3" stopColor="#ffffff" stopOpacity="0.06" />
+          <Stop offset="0.6" stopColor="#ffffff" stopOpacity="0.33" />
+          <Stop offset="1" stopColor="#ffffff" stopOpacity="1" />
         </LinearGradient>
         <Mask id="nvm" maskUnits="userSpaceOnUse" x="-40" y="0" width="900" height="820">
           <Rect x="-40" y="0" width="900" height="820" fill="url(#nvfade)" />
